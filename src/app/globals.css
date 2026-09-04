@@ -2797,8 +2797,8 @@ html[dir="rtl"] .table-row > span:nth-child(2) {
 @media (max-width: 650px) {
   .preference-dock.floating {
     right: 10px;
-    top: auto;
-    bottom: 10px;
+    top: 10px;
+    bottom: auto;
   }
   .preference-dock.in-nav > button {
     min-width: 34px;
@@ -2814,6 +2814,46 @@ html[dir="rtl"] .table-row > span:nth-child(2) {
   html[dir="rtl"] .hero-copy {
     right: 22px;
   }
+}
+
+/* Theme and language controls stay inside public-page navigation. */
+.section-landing > nav #preference-slot,
+.context-page > nav #preference-slot,
+.contact-page > nav #preference-slot,
+.article-page > nav #preference-slot,
+.inside-page > nav #preference-slot {
+  min-width: 162px;
+  margin-left: auto;
+}
+.section-landing > nav .preference-dock.in-nav,
+.context-page > nav .preference-dock.in-nav,
+.contact-page > nav .preference-dock.in-nav,
+.article-page > nav .preference-dock.in-nav,
+.inside-page > nav .preference-dock.in-nav { width: 100%; justify-content: space-between; }
+html[dir="rtl"] .section-landing > nav #preference-slot,
+html[dir="rtl"] .context-page > nav #preference-slot,
+html[dir="rtl"] .contact-page > nav #preference-slot { margin-left: 0; margin-right: auto; }
+@media (max-width: 650px) {
+  .section-landing > nav,
+  .context-page > nav,
+  .contact-page > nav { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .section-landing > nav #preference-slot,
+  .context-page > nav #preference-slot,
+  .contact-page > nav #preference-slot,
+  .article-page > nav #preference-slot,
+  .inside-page > nav #preference-slot { min-width: 112px; }
+  .section-landing > nav #preference-slot .preference-dock,
+  .context-page > nav #preference-slot .preference-dock,
+  .contact-page > nav #preference-slot .preference-dock { border-radius: 999px; padding: 2px; }
+  .section-landing > nav #preference-slot .preference-dock > button,
+  .context-page > nav #preference-slot .preference-dock > button,
+  .contact-page > nav #preference-slot .preference-dock > button { width: 30px; min-width: 30px; height: 30px; padding: 0; }
+  .section-landing > nav #preference-slot .preference-dock > div,
+  .context-page > nav #preference-slot .preference-dock > div,
+  .contact-page > nav #preference-slot .preference-dock > div { padding: 0 4px; border-left: 0; }
+  .section-landing > nav #preference-slot select,
+  .context-page > nav #preference-slot select,
+  .contact-page > nav #preference-slot select { width: 58px; font-size: 9px; }
 }
 .inside-page,
 .article-page {

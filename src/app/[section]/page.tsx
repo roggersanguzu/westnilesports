@@ -80,7 +80,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
   const [eyebrow, title, intro] = stored ? [stored.eyebrow || fallback[0], stored.title, stored.summary] : fallback;
   const cards = publishedCards.length ? publishedCards : section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
   return <main className="section-landing">
-    <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span></nav>
+    <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span><div id="preference-slot" aria-label="Theme and language controls" /></nav>
     <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
     {section === "international" ? <InternationalCentre /> : policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
       <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div><Image src={card.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}

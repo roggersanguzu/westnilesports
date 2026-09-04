@@ -360,6 +360,7 @@ function DetailNav({ section }: { section: string }) {
         West Nile Sports
       </Link>
       <Link href={`/${section}`}>{titleFrom(section)}</Link>
+      <div id="preference-slot" aria-label="Theme and language controls" />
     </nav>
   );
 }

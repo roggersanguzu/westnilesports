@@ -22,6 +22,7 @@ export default function ContactPage() {
         <Link href="/">
           <ArrowLeft /> Return home
         </Link>
+        <div id="preference-slot" aria-label="Theme and language controls" />
       </nav>
       <div className="contact-wrap">
         <section>
