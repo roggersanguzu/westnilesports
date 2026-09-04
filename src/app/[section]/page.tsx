@@ -5,6 +5,7 @@ import { connectMongo } from "@/lib/mongodb";
 import { ContentEntry } from "@/models/ContentEntry";
 import { Article } from "@/models/Article";
 import { optimizedMediaUrl } from "@/lib/media";
+import InternationalCentre from "@/components/InternationalCentre";
 
 type Card = { label: string; title: string; summary: string; href: string; image: string };
 
@@ -81,7 +82,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
   return <main className="section-landing">
     <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span></nav>
     <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
-    {policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
+    {section === "international" ? <InternationalCentre /> : policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
       <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div><Image src={card.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}
     {section === "venues" && <aside className="section-note"><MapPin /> Venue details are checked with organisers before matchday. Confirm late access changes with the host club.</aside>}
   </main>;
