@@ -1,67 +1,72 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 
-const names: Record<string, string> = {
-  latest: "Latest reporting",
-  local: "West Nile sport",
-  international: "International sport",
-  scores: "Live match centre",
-  tables: "Tables and standings",
-  trending: "Most read",
-  sports: "All sports",
-  grassroots: "Schools and grassroots",
-  venues: "Venue guides",
-  join: "Join the community",
-  contact: "Contact the newsroom",
-  contributors: "Contributor network",
-  about: "About West Nile Sports",
-  advertise: "Advertising",
-  privacy: "Privacy policy",
-  terms: "Terms of use",
-  cookies: "Cookie policy",
-  "editorial-policy": "Editorial policy",
-  "fan-zone": "Fan zone",
+type Card = { label: string; title: string; summary: string; href: string; image: string };
+
+const reporting: Card[] = [
+  { label: "Football", title: "Onduparaka shape the next phase of their promotion campaign", summary: "Squad availability, recent form and the fixtures that will define the Caterpillars' run-in.", href: "/stories/onduparaka-season-drive", image: "/images/football-report.jpg" },
+  { label: "Volleyball", title: "Arua City finals deliver a night to remember", summary: "The decisive rallies, standout performers and supporter energy from the West Nile Open.", href: "/stories/arua-volleyball-finals", image: "/images/volleyball-report.jpg" },
+  { label: "Athletics", title: "School athletics is building the region's next wave", summary: "How coaches in Arua, Nebbi and Moyo are helping young runners move from school meets to national competition.", href: "/stories/schools-athletics-future", image: "/images/athletics-report.jpg" },
+  { label: "Basketball", title: "Arua Falcons put youth development at the centre", summary: "Inside a long-term programme connecting community courts, schools and senior competition.", href: "/stories/basketball-arua-falcons", image: "/images/basketball-report.jpg" },
+  { label: "Boxing", title: "West Nile's young fighters prepare for the national stage", summary: "Training camps, weight targets and the coaches guiding the region's emerging talent.", href: "/stories/west-nile-boxing-future", image: "/images/boxing-report.jpg" },
+  { label: "Motorsport", title: "Rally crews ready for the demanding northern route", summary: "A guide to the crews, machines and spectator points ahead of the next regional event.", href: "/stories/northern-rally-preview", image: "/images/motorsport-report.jpg" },
+];
+
+const fanCards: Card[] = [
+  { label: "Fan debate", title: "Hot Take Battles", summary: "Make a case on the week's biggest question and let verified supporters vote.", href: "/fan-zone/hot-takes", image: "/images/community-sport.jpg" },
+  { label: "Match reaction", title: "Fan Voice", summary: "Record a short post-match response for review by the community desk.", href: "/fan-zone/voice", image: "/images/football-report.jpg" },
+  { label: "Supporter profile", title: "Loyalty Badges", summary: "Follow your club, take part responsibly and build a visible supporter record.", href: "/fan-zone/badges", image: "/images/volleyball-report.jpg" },
+];
+
+const sportCards: Card[] = [
+  ["Football", "Fixtures, tables and reporting from West Nile clubs.", "football-report.jpg"],
+  ["Volleyball", "Regional leagues, schools competition and national representation.", "volleyball-report.jpg"],
+  ["Basketball", "Community courts, club programmes and the international game.", "basketball-report.jpg"],
+  ["Athletics", "Track, road and field coverage from schools to elite level.", "athletics-report.jpg"],
+  ["Boxing", "Local fighters, training camps and verified results.", "boxing-report.jpg"],
+  ["Motorsport", "Ugandan rallying, regional crews and international racing.", "motorsport-report.jpg"],
+].map(([title, summary, image]) => ({ label: "Sport desk", title, summary, href: `/sports/${title.toLowerCase()}`, image: `/images/${image}` }));
+
+const copy: Record<string, [string, string, string]> = {
+  latest: ["Newsroom", "Latest reporting", "The newest verified reports, match developments and original analysis from West Nile Sports."],
+  local: ["Our region", "West Nile sport", "Reporting from Arua, Nebbi, Moyo, Yumbe, Koboko, Adjumani, Maracha, Pakwach and Zombo."],
+  international: ["Beyond the region", "International sport", "Global fixtures and stories selected for West Nile supporters and checked against established publishers."],
+  scores: ["Live match centre", "Scores and fixtures", "Verified local match events, upcoming fixtures and final results, arranged vertically for every screen."],
+  tables: ["Competition centre", "Tables and standings", "Current position, form and promotion races from the competitions followed across West Nile."],
+  trending: ["Most read", "What West Nile is reading", "The reports drawing the strongest verified readership across the publication today."],
+  sports: ["Every game matters", "Explore every sport", "One home for local competitions, Ugandan athletes and the world games followed across West Nile."],
+  "fan-zone": ["Built for supporters", "The West Nile fan zone", "A responsible, moderated space for predictions, reactions, club loyalty and supporter debate."],
+  grassroots: ["Future champions", "Schools and grassroots", "The teachers, coaches, academies and organisers creating the region's sporting future."],
+  venues: ["Matchday guide", "Grounds across West Nile", "Arrival guidance, facilities and supporter information for the venues at the heart of regional sport."],
+  about: ["Independent regional journalism", "About West Nile Sports", "A newsroom built to report every game with accuracy, context and respect for the communities involved."],
+  contributors: ["From every district", "Contributor network", "Join the photographers, reporters and analysts helping trusted West Nile sport reach a wider audience."],
+  advertise: ["Reach the region", "Partnerships and advertising", "Campaigns for organisations that want to support credible sport journalism and active local communities."],
+  privacy: ["Your information", "Privacy policy", "How we collect, protect and use account, newsletter and community participation data."],
+  terms: ["Using the platform", "Terms of use", "The rules that protect readers, contributors, clubs and the integrity of the community."],
+  cookies: ["Site preferences", "Cookie policy", "How session, language and theme preferences are stored to keep the service secure and useful."],
+  "editorial-policy": ["Trust and accountability", "Editorial policy", "Our standards for sourcing, corrections, attribution, community media and advertising independence."],
 };
 
-export default async function SectionPage({
-  params,
-}: {
-  params: Promise<{ section: string }>;
-}) {
+const policy: Record<string, string[]> = {
+  about: ["West Nile Sports prioritises original local reporting and treats the region as a sporting community worthy of consistent, professional coverage.", "Competition information is checked with clubs, organisers and venue reporters. Global information is attributed to established publishers and official sources."],
+  contributors: ["Contributors can submit verified reports, original photographs and match information through a role-based newsroom account.", "Every submission is reviewed before publication. Copyright, consent, safeguarding and source transparency are mandatory."],
+  advertise: ["Campaigns can align with sports and supporter interests without influencing editorial decisions.", "Contact the partnerships desk for inventory, audience information and responsible sponsorship opportunities."],
+  privacy: ["We collect only the account and participation data needed for logins, preferences, moderation and personalised coverage.", "Passwords are stored as secure hashes. We do not publish private contact information or sell supporter account data."],
+  terms: ["Users may not submit abuse, impersonation, unlawful material or media they do not have permission to share.", "Editorial and moderation decisions may be reviewed to protect sporting participants and the wider community."],
+  cookies: ["Essential cookies maintain secure sessions. Local browser storage remembers theme and language choices.", "Analytics and non-essential services should only be enabled with appropriate notice and consent."],
+  "editorial-policy": ["Reports distinguish confirmed facts from comment. Anonymous sourcing requires a clear public-interest reason and editorial review.", "Material errors are corrected promptly. Sponsored work is labelled and does not determine newsroom conclusions."],
+};
+
+export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
-  const title = names[section] ?? section.replaceAll("-", " ");
-  return (
-    <main className="inside-page">
-      <nav>
-        <Link href="/">
-          <ArrowLeft /> Back to West Nile Sports
-        </Link>
-      </nav>
-      <header>
-        <span>WEST NILE SPORTS</span>
-        <h1>{title}</h1>
-        <p>
-          This section is ready for live editorial, competition and community
-          data. Browse the homepage for the full publication experience.
-        </p>
-      </header>
-      <section>
-        <h2>Latest updates</h2>
-        {[
-          "Regional coverage from our sports desk",
-          "Fixtures, results and official notices",
-          "Analysis and voices from the community",
-        ].map((item, i) => (
-          <Link href={`/stories/${section}-update-${i + 1}`} key={item}>
-            <b>0{i + 1}</b>
-            <span>
-              {item}
-              <small>West Nile Sports Desk · Updated today</small>
-            </span>
-            <ArrowRight />
-          </Link>
-        ))}
-      </section>
-    </main>
-  );
+  const [eyebrow, title, intro] = copy[section] ?? ["West Nile Sports", section.replaceAll("-", " "), "Focused reporting and practical information from the West Nile Sports newsroom."];
+  const cards = section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
+  return <main className="section-landing">
+    <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span></nav>
+    <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={section === "fan-zone" ? "/images/community-sport.jpg" : "/images/west-nile-hero.png"} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
+    {policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
+      <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div><Image src={card.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}
+    {section === "venues" && <aside className="section-note"><MapPin /> Venue details are checked with organisers before matchday. Confirm late access changes with the host club.</aside>}
+  </main>;
 }

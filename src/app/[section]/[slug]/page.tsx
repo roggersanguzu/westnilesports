@@ -12,6 +12,7 @@ import {
 import type { Metadata } from "next";
 import { connectMongo } from "@/lib/mongodb";
 import { Article } from "@/models/Article";
+import FanFeature from "@/components/FanFeature";
 const titleFrom = (slug: string) =>
   slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const storyData: Record<
@@ -232,6 +233,7 @@ export default async function DetailPage({
   params: Promise<{ section: string; slug: string }>;
 }) {
   const { section, slug } = await params;
+  if (section === "fan-zone") return <FanFeature slug={slug} />;
   if (section === "sports") return <SportPage slug={slug} />;
   if (section === "matches") return <MatchPage slug={slug} />;
   const article = section === "stories" ? await findArticle(slug) : null;

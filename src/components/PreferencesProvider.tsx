@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Languages, Moon, Sun } from "lucide-react";
 import { createPortal } from "react-dom";
+import { Languages, Moon, Sun } from "lucide-react";
 
 type Language = "en" | "lg" | "fr" | "ar";
 const translations: Record<Exclude<Language, "en">, Record<string, string>> = {
@@ -29,6 +29,22 @@ const translations: Record<Exclude<Language, "en">, Record<string, string>> = {
     "Sport across West Nile": "Emizannyo mu West Nile",
     "Most read": "Ebisomeddwa ennyo",
     "Regional table": "Olukalala lw'ekitundu",
+    "EVERY GAME MATTERS": "BULI MUZANNYO MUKULU",
+    "Explore every sport": "Laba emizannyo gyonna",
+    "Fixtures, tables and analysis": "Enteekateeka, olukalala n'okwekenneenya",
+    "Regional league and schools": "Liigi y'ekitundu n'amasomero",
+    "Clubs, schools and NBA": "Kiraabu, amasomero ne NBA",
+    "Track, road and field": "Okudduka n'emizannyo gy'oku kisaawe",
+    "Uganda and world rugby": "Rugby wa Uganda n'ensi yonna",
+    "Community and elite game": "Omuzannyo gw'ekitundu n'abakugu",
+    "Local fighters and results": "Abazannyi b'ekitundu n'ebivuddemu",
+    "What West Nile is reading": "West Nile by'esoma",
+    "Competition centre": "Ekifo ky'empaka",
+    "View complete table": "Laba olukalala lwonna",
+    "Built for supporters": "Kyazimbiddwa abawagizi",
+    "Join the conversation around every match and every team.":
+      "Wegatte mu mboozi ya buli mupiira ne buli ttiimu.",
+    "Visit the fan zone": "Genda mu kifo ky'abawagizi",
     "Contact our team": "Tuukirira ttiimu yaffe",
     "Send to newsroom": "Weereza mu kisenge ky'amawulire",
     "Return home": "Ddayo ku muko omukulu",
@@ -62,6 +78,22 @@ const translations: Record<Exclude<Language, "en">, Record<string, string>> = {
     "Sport across West Nile": "Le sport dans le West Nile",
     "Most read": "Les plus lus",
     "Regional table": "Classement régional",
+    "EVERY GAME MATTERS": "CHAQUE MATCH COMPTE",
+    "Explore every sport": "Explorer tous les sports",
+    "Fixtures, tables and analysis": "Calendrier, classements et analyses",
+    "Regional league and schools": "Ligue régionale et écoles",
+    "Clubs, schools and NBA": "Clubs, écoles et NBA",
+    "Track, road and field": "Piste, route et terrain",
+    "Uganda and world rugby": "Rugby ougandais et mondial",
+    "Community and elite game": "Sport communautaire et élite",
+    "Local fighters and results": "Boxeurs locaux et résultats",
+    "What West Nile is reading": "Ce que lit le West Nile",
+    "Competition centre": "Centre des compétitions",
+    "View complete table": "Voir le classement complet",
+    "Built for supporters": "Conçu pour les supporters",
+    "Join the conversation around every match and every team.":
+      "Participez aux discussions sur chaque match et chaque équipe.",
+    "Visit the fan zone": "Visiter l'espace supporters",
     "Contact our team": "Contactez notre équipe",
     "Send to newsroom": "Envoyer à la rédaction",
     "Return home": "Retour à l'accueil",
@@ -95,6 +127,22 @@ const translations: Record<Exclude<Language, "en">, Record<string, string>> = {
     "Sport across West Nile": "الرياضة في غرب النيل",
     "Most read": "الأكثر قراءة",
     "Regional table": "جدول المنطقة",
+    "EVERY GAME MATTERS": "كل مباراة مهمة",
+    "Explore every sport": "استكشف جميع الرياضات",
+    "Fixtures, tables and analysis": "المباريات والجداول والتحليل",
+    "Regional league and schools": "الدوري الإقليمي والمدارس",
+    "Clubs, schools and NBA": "الأندية والمدارس ودوري NBA",
+    "Track, road and field": "المضمار والطرق والميدان",
+    "Uganda and world rugby": "الرغبي الأوغندي والعالمي",
+    "Community and elite game": "رياضة المجتمع والنخبة",
+    "Local fighters and results": "الملاكمون المحليون والنتائج",
+    "What West Nile is reading": "ما يقرأه غرب النيل",
+    "Competition centre": "مركز المنافسات",
+    "View complete table": "عرض الجدول الكامل",
+    "Built for supporters": "صمم للمشجعين",
+    "Join the conversation around every match and every team.":
+      "شارك في النقاش حول كل مباراة وكل فريق.",
+    "Visit the fan zone": "زيارة منطقة المشجعين",
     "Contact our team": "تواصل مع فريقنا",
     "Send to newsroom": "إرسال إلى غرفة الأخبار",
     "Return home": "العودة للرئيسية",
@@ -113,8 +161,8 @@ export default function PreferencesProvider({
 }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [language, setLanguage] = useState<Language>("en");
-  const originals = useRef(new WeakMap<Text, string>());
   const [navTarget, setNavTarget] = useState<HTMLElement | null>(null);
+  const originals = useRef(new WeakMap<Text, string>());
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("wns-theme") as
@@ -131,9 +179,12 @@ export default function PreferencesProvider({
     });
   }, []);
   useEffect(() => {
-    queueMicrotask(() =>
-      setNavTarget(document.getElementById("preference-slot")),
-    );
+    const locateTarget = () =>
+      setNavTarget(document.getElementById("preference-slot"));
+    queueMicrotask(locateTarget);
+    const observer = new MutationObserver(locateTarget);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -175,36 +226,39 @@ export default function PreferencesProvider({
     return () => observer.disconnect();
   }, [language]);
 
+  const controls = (
+      <div
+        className={`preference-dock ${navTarget ? "in-nav" : "floating"}`}
+        aria-label="Display preferences"
+      >
+        <button
+          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          aria-label={theme === "light" ? "Use dark theme" : "Use light theme"}
+          title={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+        >
+          {theme === "light" ? <Moon /> : <Sun />}
+          <span>{theme === "light" ? "Dark" : "Light"}</span>
+        </button>
+        <div>
+          <Languages />
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+            aria-label="Language"
+          >
+            <option value="en">English</option>
+            <option value="lg">Luganda</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+      </div>
+  );
+
   return (
     <>
       {children}
-      {navTarget &&
-        createPortal(
-          <div className="preference-dock" aria-label="Display preferences">
-            <button
-              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-              aria-label={
-                theme === "light" ? "Use dark theme" : "Use light theme"
-              }
-            >
-              {theme === "light" ? <Moon /> : <Sun />}
-            </button>
-            <div>
-              <Languages />
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as Language)}
-                aria-label="Language"
-              >
-                <option value="en">English</option>
-                <option value="lg">Luganda</option>
-                <option value="fr">Français</option>
-                <option value="ar">العربية</option>
-              </select>
-            </div>
-          </div>,
-          navTarget,
-        )}
+      {navTarget ? createPortal(controls, navTarget) : controls}
     </>
   );
 }

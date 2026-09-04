@@ -172,49 +172,49 @@ const sports = [
   {
     name: "Football",
     detail: "Fixtures, tables and analysis",
-    icon: "⚽",
+    image: "/images/football-report.jpg",
     count: "128 stories",
   },
   {
     name: "Volleyball",
     detail: "Regional league and schools",
-    icon: "🏐",
+    image: "/images/volleyball-report.jpg",
     count: "46 stories",
   },
   {
     name: "Basketball",
     detail: "Clubs, schools and NBA",
-    icon: "🏀",
+    image: "/images/basketball-report.jpg",
     count: "62 stories",
   },
   {
     name: "Athletics",
     detail: "Track, road and field",
-    icon: "🏃",
+    image: "/images/athletics-report.jpg",
     count: "39 stories",
   },
   {
     name: "Rugby",
     detail: "Uganda and world rugby",
-    icon: "🏉",
+    image: "/images/community-sport.jpg",
     count: "28 stories",
   },
   {
     name: "Netball",
     detail: "Community and elite game",
-    icon: "◉",
+    image: "/images/community-sport.jpg",
     count: "31 stories",
   },
   {
     name: "Boxing",
     detail: "Local fighters and results",
-    icon: "🥊",
+    image: "/images/boxing-report.jpg",
     count: "22 stories",
   },
   {
     name: "Motorsport",
     detail: "Rally and Formula 1",
-    icon: "🏁",
+    image: "/images/motorsport-report.jpg",
     count: "19 stories",
   },
 ];
@@ -664,7 +664,9 @@ export default function Home() {
                 className="sport-tile"
                 key={s.name}
               >
-                <i>{s.icon}</i>
+                <span className="sport-photo">
+                  <Image src={s.image} alt="" fill sizes="150px" />
+                </span>
                 <div>
                   <h3>{s.name}</h3>
                   <p>{s.detail}</p>
@@ -691,6 +693,9 @@ export default function Home() {
           {stories.slice(1, 5).map((s, i) => (
             <a href={`/stories/${s.slug}`} key={s.slug}>
               <b>0{i + 1}</b>
+              <span className="rank-thumb">
+                <Image src={s.image} alt="" fill sizes="90px" />
+              </span>
               <div>
                 <span>{s.category}</span>
                 <h3>{s.title}</h3>
