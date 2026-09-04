@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Oswald } from "next/font/google";
 import "./globals.css";
 import PreferencesProvider from "@/components/PreferencesProvider";
+import WhatsAppSupport from "@/components/WhatsAppSupport";
 const manrope = Manrope({ variable: "--font-body", subsets: ["latin"] });
 const oswald = Oswald({ variable: "--font-display", subsets: ["latin"] });
 export const metadata: Metadata = {
@@ -71,7 +72,7 @@ export default function RootLayout({
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <PreferencesProvider>{children}</PreferencesProvider>
+        <PreferencesProvider>{children}<WhatsAppSupport /></PreferencesProvider>
       </body>
     </html>
   );

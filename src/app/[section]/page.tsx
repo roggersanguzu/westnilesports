@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import { connectMongo } from "@/lib/mongodb";
+import { ContentEntry } from "@/models/ContentEntry";
 
 type Card = { label: string; title: string; summary: string; href: string; image: string };
 
@@ -60,11 +62,15 @@ const policy: Record<string, string[]> = {
 
 export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
-  const [eyebrow, title, intro] = copy[section] ?? ["West Nile Sports", section.replaceAll("-", " "), "Focused reporting and practical information from the West Nile Sports newsroom."];
+  type StoredSection = { eyebrow?: string; title: string; summary: string; image?: {url?:string} };
+  let stored: StoredSection | null = null;
+  try { await connectMongo(); stored = await ContentEntry.findOne({kind:"SECTION",slug:section,status:"PUBLISHED"}).lean() as StoredSection | null; } catch {}
+  const fallback = copy[section] ?? ["West Nile Sports", section.replaceAll("-", " "), "Focused reporting and practical information from the West Nile Sports newsroom."];
+  const [eyebrow, title, intro] = stored ? [stored.eyebrow || fallback[0], stored.title, stored.summary] : fallback;
   const cards = section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
   return <main className="section-landing">
     <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span></nav>
-    <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={section === "fan-zone" ? "/images/community-sport.jpg" : "/images/west-nile-hero.png"} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
+    <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
     {policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
       <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div><Image src={card.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}
     {section === "venues" && <aside className="section-note"><MapPin /> Venue details are checked with organisers before matchday. Confirm late access changes with the host club.</aside>}

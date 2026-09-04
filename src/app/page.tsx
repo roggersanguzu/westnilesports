@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages, react/no-unescaped-entities */
 
 import Image from "next/image";
+import { optimizedMediaUrl } from "@/lib/media";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -109,7 +110,7 @@ const initialStories = [
     time: "2 hours ago",
     read: "6 min",
     art: "football",
-    image: "/images/football-report.jpg",
+    image: "/images/west-nile-multisport-editorial.png",
   },
   {
     slug: "arua-volleyball-finals",
@@ -286,7 +287,7 @@ export default function Home() {
                   : "Recently",
                 read: "5 min",
                 art: (article.sport || "world").toLowerCase(),
-                image: article.media?.[0]?.url || "/images/football-report.jpg",
+                image: optimizedMediaUrl(article.media?.[0]?.url || "/images/football-report.jpg", 1200),
               }),
             ),
           );

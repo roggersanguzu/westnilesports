@@ -24,29 +24,29 @@ export default function DashboardShell({
           <img src="/images/west-nile-sports-logo.png" alt="West Nile Sports" />
         </Link>
         <nav>
-          <Link className="active" href="#">
+          <Link className="active" href={role === "SUPER_ADMIN" ? "/superadmin" : "/admin"}>
             <LayoutDashboard />
             Overview
           </Link>
-          <Link href="#">
+          <Link href="/admin/content">
             <FileText />
             Content
           </Link>
-          <Link href="#">
+          <Link href="/scores">
             <Radio />
             Live centre
           </Link>
           {role === "SUPER_ADMIN" && (
-            <Link href="#">
+            <Link href="/superadmin">
               <Users />
               Accounts
             </Link>
           )}
-          <Link href="#">
+          <Link href="/trending">
             <Activity />
             Analytics
           </Link>
-          <Link href="#">
+          <Link href="/account">
             <ShieldCheck />
             Security
           </Link>

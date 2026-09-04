@@ -12,6 +12,8 @@ import {
 import type { Metadata } from "next";
 import { connectMongo } from "@/lib/mongodb";
 import { Article } from "@/models/Article";
+import { ContentEntry } from "@/models/ContentEntry";
+import { optimizedMediaUrl } from "@/lib/media";
 import FanFeature from "@/components/FanFeature";
 const titleFrom = (slug: string) =>
   slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -233,6 +235,10 @@ async function findArticle(slug: string) {
     return null;
   }
 }
+async function findContent(kind: string, slug: string) {
+  try { await connectMongo(); return await ContentEntry.findOne({ kind, slug, status: "PUBLISHED" }).lean() as null | { title: string; summary: string; eyebrow?: string; content?: string[]; facts?: string[]; related?: {label?:string;href?:string}[]; image?: {url?:string;alt?:string} }; }
+  catch { return null; }
+}
 export async function generateMetadata({
   params,
 }: {
@@ -302,7 +308,7 @@ export default async function DetailPage({
           </button>
         </div>
         {image ? (
-          <img className="article-cover-image" src={image} alt={title} />
+          <img className="article-cover-image" src={optimizedMediaUrl(image, 1400)} alt={title} />
         ) : (
           <div className="article-cover" />
         )}
@@ -340,8 +346,10 @@ export default async function DetailPage({
     </main>
   );
 }
-function CompetitionPage({ slug }: { slug: string }) {
-  const competition = competitionData[slug] || { title: titleFrom(slug), scope: "Competition centre", image: "/images/community-sport.jpg", summary: `Verified schedules, results and analysis for ${titleFrom(slug)}.`, facts: ["Official fixture monitoring", "Confirmed results and standings", "Newsroom analysis"], focus: ["Latest competition news", "Fixtures and results", "Teams and players to follow"] };
+async function CompetitionPage({ slug }: { slug: string }) {
+  const stored = await findContent("COMPETITION", slug);
+  const fallback = competitionData[slug] || { title: titleFrom(slug), scope: "Competition centre", image: "/images/community-sport.jpg", summary: `Verified schedules, results and analysis for ${titleFrom(slug)}.`, facts: ["Official fixture monitoring", "Confirmed results and standings", "Newsroom analysis"], focus: ["Latest competition news", "Fixtures and results", "Teams and players to follow"] };
+  const competition = stored ? { title: stored.title, scope: stored.eyebrow || fallback.scope, image: stored.image?.url || fallback.image, summary: stored.summary, facts: stored.facts?.length ? stored.facts : fallback.facts, focus: stored.related?.map((item) => item.label).filter(Boolean) as string[] || fallback.focus } : fallback;
   return <main className="context-page competition-detail"><DetailNav section="competitions"/><header><img src={competition.image} alt=""/><div><span>{competition.scope}</span><h1>{competition.title}</h1><p>{competition.summary}</p></div></header><section><div className="competition-facts">{competition.facts.map((fact) => <span key={fact}><Trophy/><b>{fact}</b></span>)}</div><div className="context-block"><h2>Coverage focus</h2><div className="context-stories">{competition.focus.map((item, index) => <Link href={`/latest?competition=${slug}`} key={item}><b>0{index + 1}</b><span>{item}<small>West Nile Sports competition desk</small></span><ArrowRight/></Link>)}</div></div></section></main>;
 }
 function DetailNav({ section }: { section: string }) {
@@ -384,8 +392,9 @@ function Related({ category }: { category: string }) {
     </section>
   );
 }
-function SportPage({ slug }: { slug: string }) {
-  const sport = sportData[slug] || {
+async function SportPage({ slug }: { slug: string }) {
+  const stored = await findContent("SPORT", slug);
+  const fallback = sportData[slug] || {
     description: `Coverage, fixtures and reporting for ${titleFrom(slug)}.`,
     image: "/images/football-report.jpg",
     competitions: [
@@ -395,11 +404,12 @@ function SportPage({ slug }: { slug: string }) {
     ],
     stories: ["Latest news", "Fixtures and results", "Analysis"],
   };
+  const sport = stored ? { description: stored.summary, image: stored.image?.url || fallback.image, competitions: stored.facts?.length ? stored.facts : fallback.competitions, stories: stored.related?.map((item) => item.label).filter(Boolean) as string[] || fallback.stories } : fallback;
   return (
     <main className="context-page">
       <DetailNav section="sports" />
       <header>
-        <img src={sport.image} alt="" />
+        <img src={optimizedMediaUrl(sport.image, 1600)} alt="" />
         <div>
           <span>SPORTS HUB</span>
           <h1>{titleFrom(slug)}</h1>
