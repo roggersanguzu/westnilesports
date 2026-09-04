@@ -71,9 +71,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             autoComplete={
               mode === "login" ? "current-password" : "new-password"
             }
-            minLength={mode === "register" ? 8 : 1}
+            minLength={8}
             placeholder={
-              mode === "register" ? "At least 8 characters" : "Your password"
+              mode === "register" ? "At least 8 characters" : "Your 8+ character password"
             }
           />
           <button

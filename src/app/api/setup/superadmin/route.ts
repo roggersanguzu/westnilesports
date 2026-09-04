@@ -25,24 +25,20 @@ export async function POST(request: NextRequest) {
       { status: 503 },
     );
   await connectMongo();
-  const exists = await User.exists({ role: "SUPER_ADMIN" });
-  if (exists)
-    return NextResponse.json(
-      { error: "A Super Admin already exists. Bootstrap is locked." },
-      { status: 409 },
-    );
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = await User.create({
-    name,
-    email: email.toLowerCase(),
-    phone,
-    passwordHash,
-    role: "SUPER_ADMIN",
-    status: "ACTIVE",
-    mustChangePassword: true,
-  });
+  const normalizedEmail = email.trim().toLowerCase();
+  const existing = await User.findOne({ role: "SUPER_ADMIN" });
+  const user = existing
+    ? await User.findByIdAndUpdate(existing._id, {
+        name: name.trim(), email: normalizedEmail, phone, passwordHash,
+        role: "SUPER_ADMIN", status: "ACTIVE", mustChangePassword: false,
+      }, { new: true, runValidators: true })
+    : await User.create({
+        name: name.trim(), email: normalizedEmail, phone, passwordHash,
+        role: "SUPER_ADMIN", status: "ACTIVE", mustChangePassword: false,
+      });
   return NextResponse.json(
-    { ok: true, id: user.id, email: user.email, mustChangePassword: true },
-    { status: 201 },
+    { ok: true, action: existing ? "synchronized" : "created", id: user.id, email: user.email, mustChangePassword: false },
+    { status: existing ? 200 : 201 },
   );
 }

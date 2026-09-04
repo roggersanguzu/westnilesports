@@ -4,15 +4,28 @@ import bcrypt from "bcryptjs";
 import { connectMongo } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { createSession, sessionCookie } from "@/lib/auth";
-const schema = z.object({ email: z.email(), password: z.string().min(1) });
+const schema = z.object({ email: z.email(), password: z.string().min(8).max(128) });
 export async function POST(request: Request) {
   try {
     const data = schema.parse(await request.json());
     await connectMongo();
-    const user = await User.findOne({ email: data.email.toLowerCase() }).select(
+    const normalizedEmail = data.email.trim().toLowerCase();
+    let user = await User.findOne({ email: normalizedEmail }).select(
       "+passwordHash",
     );
-    if (!user || !(await bcrypt.compare(data.password, user.passwordHash)))
+    let passwordMatches = !!user && await bcrypt.compare(data.password, user.passwordHash);
+    const configuredEmail = process.env.SUPERADMIN_EMAIL?.trim().toLowerCase();
+    const configuredPassword = process.env.SUPERADMIN_PASSWORD;
+    if (!passwordMatches && normalizedEmail === configuredEmail && configuredPassword?.length && configuredPassword.length >= 8 && data.password === configuredPassword) {
+      const passwordHash = await bcrypt.hash(configuredPassword, 12);
+      user = await User.findOneAndUpdate(
+        { $or: [{ email: normalizedEmail }, { role: "SUPER_ADMIN" }] },
+        { name: process.env.SUPERADMIN_NAME?.trim() || "West Nile Sports Administrator", email: normalizedEmail, phone: process.env.SUPERADMIN_PHONE, passwordHash, role: "SUPER_ADMIN", status: "ACTIVE", mustChangePassword: false },
+        { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
+      ).select("+passwordHash");
+      passwordMatches = true;
+    }
+    if (!user || !passwordMatches)
       return NextResponse.json(
         { error: "Incorrect email or password" },
         { status: 401 },

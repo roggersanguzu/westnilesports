@@ -37,8 +37,8 @@ const initialStories = [
     title: "Onduparaka begin a new chapter with the region firmly behind them",
     summary:
       "The Caterpillars are building for the new campaign with renewed purpose, community backing and a clear route forward.",
-    time: "2 hours ago",
-    read: "6 min",
+    time: "Editorial preview",
+    read: "Newsroom brief",
     art: "football",
     image: "/images/west-nile-multisport-editorial.png",
   },
@@ -48,8 +48,8 @@ const initialStories = [
     title: "Arua City volleyball finals deliver a night to remember",
     summary:
       "Long rallies, full stands and a five set contest show why the game is growing quickly across West Nile.",
-    time: "3 hours ago",
-    read: "4 min",
+    time: "Editorial preview",
+    read: "Newsroom brief",
     art: "volleyball",
     image: "/images/volleyball-report.jpg",
   },
@@ -59,8 +59,8 @@ const initialStories = [
     title: "School athletics is creating the region's next wave of champions",
     summary:
       "Coaches from Nebbi, Moyo and Yumbe explain how better competition is uncovering exceptional young talent.",
-    time: "5 hours ago",
-    read: "7 min",
+    time: "Editorial preview",
+    read: "Newsroom brief",
     art: "athletics",
     image: "/images/west-nile-hero.png",
   },
@@ -70,8 +70,8 @@ const initialStories = [
     title: "Arua Falcons put youth development at the centre of their plan",
     summary:
       "The new programme pairs league competition with coaching clinics for emerging players.",
-    time: "6 hours ago",
-    read: "5 min",
+    time: "Editorial preview",
+    read: "Newsroom brief",
     art: "basketball",
     image: "/images/basketball-report.jpg",
   },
@@ -81,8 +81,8 @@ const initialStories = [
     title: "The women changing the shape of sport in West Nile",
     summary:
       "Players, coaches and officials are opening more routes into competitive sport across the region.",
-    time: "Yesterday",
-    read: "8 min",
+    time: "Editorial preview",
+    read: "Newsroom brief",
     art: "women",
     image: "/images/volleyball-report.jpg",
   },
@@ -92,8 +92,8 @@ const initialStories = [
     title: "Your complete guide to the international sporting weekend",
     summary:
       "Key fixtures, broadcast times and the stories that matter from football, rugby, basketball and motorsport.",
-    time: "Yesterday",
-    read: "9 min",
+    time: "Editorial preview",
+    read: "Newsroom brief",
     art: "world",
     image: "/images/football-report.jpg",
   },
@@ -104,49 +104,49 @@ const sports = [
     name: "Football",
     detail: "Fixtures, tables and analysis",
     image: "/images/football-report.jpg",
-    count: "128 stories",
+    count: "Live coverage desk",
   },
   {
     name: "Volleyball",
     detail: "Regional league and schools",
     image: "/images/volleyball-report.jpg",
-    count: "46 stories",
+    count: "Live coverage desk",
   },
   {
     name: "Basketball",
     detail: "Clubs, schools and NBA",
     image: "/images/basketball-report.jpg",
-    count: "62 stories",
+    count: "Live coverage desk",
   },
   {
     name: "Athletics",
     detail: "Track, road and field",
     image: "/images/athletics-report.jpg",
-    count: "39 stories",
+    count: "Live coverage desk",
   },
   {
     name: "Rugby",
     detail: "Uganda and world rugby",
     image: "/images/community-sport.jpg",
-    count: "28 stories",
+    count: "Live coverage desk",
   },
   {
     name: "Netball",
     detail: "Community and elite game",
     image: "/images/community-sport.jpg",
-    count: "31 stories",
+    count: "Live coverage desk",
   },
   {
     name: "Boxing",
     detail: "Local fighters and results",
     image: "/images/boxing-report.jpg",
-    count: "22 stories",
+    count: "Live coverage desk",
   },
   {
     name: "Motorsport",
     detail: "Rally and Formula 1",
     image: "/images/motorsport-report.jpg",
-    count: "19 stories",
+    count: "Live coverage desk",
   },
 ];
 
@@ -219,7 +219,7 @@ export default function Home() {
                       month: "short",
                     })
                   : "Recently",
-                read: "5 min",
+                read: "Published report",
                 art: (article.sport || "world").toLowerCase(),
                 image: optimizedMediaUrl(article.media?.[0]?.url || "/images/football-report.jpg", 1200),
               }),
@@ -665,7 +665,7 @@ export default function Home() {
               <div>
                 <span>{s.category}</span>
                 <h3>{s.title}</h3>
-                <small>{1200 - i * 173} reads today</small>
+                <small>Reader interest updates from published activity</small>
               </div>
               <ArrowRight />
             </a>
@@ -689,7 +689,7 @@ export default function Home() {
           <div className="table-card">
             <header>
               <b>FUFA Big League</b>
-              <span>Updated today</span>
+              <span>Editorial tracker</span>
             </header>
             <div className="table-head">
               <span>POS</span>
@@ -781,10 +781,10 @@ export default function Home() {
               <span>
                 <Radio /> LIVE COMMUNITY
               </span>
-              <b>1,248 watching</b>
+              <b>{matches.length ? `${matches.length} matches tracked` : "Waiting for a verified match"}</b>
             </header>
             <div className="live-score">
-              <small>GREENLIGHT STADIUM · 78'</small>
+              <small>{matches[0] ? `${matches[0].league} · ${matches[0].clock}` : "Live community opens with the next verified match"}</small>
               <div>
                 <span>
                   <i className="team-logo t0">ON</i>Onduparaka
@@ -826,9 +826,9 @@ export default function Home() {
               <p>
                 <b>Joel M.</b>
                 <br />
-                What a finish. Greenlight is alive tonight.
+                Verified match reactions will appear here when live coverage begins.
               </p>
-              <small>Now</small>
+              <small>Newsroom moderated</small>
             </div>
           </div>
         </div>

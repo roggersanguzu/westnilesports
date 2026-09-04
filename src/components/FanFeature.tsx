@@ -50,7 +50,7 @@ export default function FanFeature({ slug }: { slug: string }) {
         <p>{item.intro}</p>
         <div>
           <Users />
-          1,248 supporters active
+          Supporter activity updates live
         </div>
       </header>
       {slug === "hot-takes" && (
