@@ -16,7 +16,15 @@ export async function connectMongo() {
   cache.promise ??= mongoose.connect(uri, {
     dbName: process.env.MONGODB_DB || "westnilesports",
     bufferCommands: false,
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
   });
-  cache.conn = await cache.promise;
-  return cache.conn;
+  try {
+    cache.conn = await cache.promise;
+    return cache.conn;
+  } catch (error) {
+    cache.promise = null;
+    cache.conn = null;
+    throw error;
+  }
 }

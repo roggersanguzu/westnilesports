@@ -49,6 +49,11 @@ const translations: Record<Exclude<Language, "en">, Record<string, string>> = {
     "Send to newsroom": "Weereza mu kisenge ky'amawulire",
     "Return home": "Ddayo ku muko omukulu",
     Subscribe: "Wewandiise",
+    "Create free account": "Wekolere akawunti ey'obwereere",
+    "Already registered? Sign in to your dashboard": "Olina akawunti? Yingira mu dashboard yo",
+    LIVE: "GULI LIVE",
+    UPCOMING: "GUJJA",
+    BREAK: "KAWUMMU",
     English: "Lungereza",
     French: "Lufalansa",
     Arabic: "Luwarabu",
@@ -98,6 +103,11 @@ const translations: Record<Exclude<Language, "en">, Record<string, string>> = {
     "Send to newsroom": "Envoyer à la rédaction",
     "Return home": "Retour à l'accueil",
     Subscribe: "S'abonner",
+    "Create free account": "Créer un compte gratuit",
+    "Already registered? Sign in to your dashboard": "Déjà inscrit ? Accédez à votre tableau de bord",
+    LIVE: "EN DIRECT",
+    UPCOMING: "À VENIR",
+    BREAK: "PAUSE",
     English: "Anglais",
     French: "Français",
     Arabic: "Arabe",
@@ -147,6 +157,11 @@ const translations: Record<Exclude<Language, "en">, Record<string, string>> = {
     "Send to newsroom": "إرسال إلى غرفة الأخبار",
     "Return home": "العودة للرئيسية",
     Subscribe: "اشترك",
+    "Create free account": "إنشاء حساب مجاني",
+    "Already registered? Sign in to your dashboard": "لديك حساب؟ سجل الدخول إلى لوحة التحكم",
+    LIVE: "مباشر",
+    UPCOMING: "قادمة",
+    BREAK: "استراحة",
     English: "الإنجليزية",
     French: "الفرنسية",
     Arabic: "العربية",
@@ -183,7 +198,7 @@ export default function PreferencesProvider({
       setNavTarget(document.getElementById("preference-slot"));
     queueMicrotask(locateTarget);
     const observer = new MutationObserver(locateTarget);
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     return () => observer.disconnect();
   }, []);
   useEffect(() => {

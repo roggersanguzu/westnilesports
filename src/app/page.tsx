@@ -238,6 +238,7 @@ export default function Home() {
   const [scoreIndex, setScoreIndex] = useState(0);
   const [subscribed, setSubscribed] = useState(false);
   const [search, setSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
   const [stories, setStories] = useState(initialStories);
@@ -311,6 +312,16 @@ export default function Home() {
         : matches.filter((m) => m.sport === activeSport),
     [activeSport, matches],
   );
+  const searchResults = useMemo(() => {
+    const term = searchQuery.trim().toLowerCase();
+    const index = [
+      ...stories.map((story) => ({ title: story.title, meta: story.category, href: `/stories/${story.slug}`, image: story.image })),
+      ...sports.map((sport) => ({ title: sport.name, meta: sport.detail, href: `/sports/${sport.name.toLowerCase()}`, image: sport.image })),
+      ...matches.map((match) => ({ title: `${match.home} v ${match.away}`, meta: `${match.league} · ${match.state}`, href: `/matches/${match.id}`, image: "/images/football-report.jpg" })),
+    ];
+    if (!term) return index.slice(0, 6);
+    return index.filter((item) => `${item.title} ${item.meta}`.toLowerCase().includes(term)).slice(0, 8);
+  }, [matches, searchQuery, stories]);
   const inform = (message: string) => {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 2600);
@@ -324,17 +335,21 @@ export default function Home() {
         </div>
       )}
       {search && (
-        <div className="search-overlay">
+        <div className="search-overlay" role="dialog" aria-modal="true" aria-label="Search West Nile Sports">
           <button onClick={() => setSearch(false)} aria-label="Close search">
             <X />
           </button>
-          <div>
-            <Search />
-            <input
-              autoFocus
-              placeholder="Search teams, players, competitions and stories"
-            />
-            <span>Press enter to search West Nile Sports</span>
+          <div className="search-panel">
+            <header><span>WEST NILE SPORTS SEARCH</span><h2>Find the game that matters.</h2></header>
+            <label>
+              <Search />
+              <input autoFocus value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search teams, players, competitions and stories" />
+            </label>
+            <div className="search-results">
+              <small>{searchQuery ? `${searchResults.length} matching results` : "Popular coverage"}</small>
+              {searchResults.map((result) => <a href={result.href} key={result.href}><Image src={result.image} alt="" width={72} height={52} /><span><b>{result.title}</b><em>{result.meta}</em></span><ArrowRight /></a>)}
+              {!searchResults.length && <p>No coverage matches that search. Try a club, sport, competition or district.</p>}
+            </div>
           </div>
         </div>
       )}
@@ -994,6 +1009,9 @@ export default function Home() {
             </p>
             <a className="footer-cta" href="/join">
               Create free account <ArrowRight />
+            </a>
+            <a className="footer-login" href="/login">
+              Already registered? Sign in to your dashboard
             </a>
           </div>
         </div>

@@ -29,9 +29,13 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       return;
     }
     const next = search.get("next");
-    router.push(
-      next || (body.user.role === "SUPER_ADMIN" ? "/superadmin" : "/account"),
-    );
+    const dashboards: Record<string, string> = {
+      SUPER_ADMIN: "/superadmin",
+      ADMIN: "/admin",
+      CONTRIBUTOR: "/contributor",
+      FAN: "/account",
+    };
+    router.push(next || dashboards[body.user.role] || "/account");
     router.refresh();
   }
   return (

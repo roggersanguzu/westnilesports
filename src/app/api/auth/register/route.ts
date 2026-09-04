@@ -54,10 +54,16 @@ export async function POST(request: Request) {
         },
         { status: 400 },
       );
+    const configurationError =
+      error instanceof Error &&
+      (/MONGODB_URI|querySrv|ENOTFOUND|authentication failed|bad auth|ECONNREFUSED|timed out/i.test(error.message));
     console.error("Registration failed", error);
     return NextResponse.json(
       {
-        error: "Registration is unavailable. Check the database configuration.",
+        error: configurationError
+          ? "Account registration is not connected to MongoDB yet. Ask the site administrator to add a valid MongoDB Atlas connection and allow this server's IP address."
+          : "We could not create the account. Please try again shortly.",
+        code: configurationError ? "DATABASE_UNAVAILABLE" : "REGISTRATION_FAILED",
       },
       { status: 503 },
     );

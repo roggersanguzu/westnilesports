@@ -47,9 +47,17 @@ export async function POST(request: Request) {
         { error: "Enter a valid email and password" },
         { status: 400 },
       );
+    const configurationError =
+      error instanceof Error &&
+      (/MONGODB_URI|querySrv|ENOTFOUND|authentication failed|bad auth|ECONNREFUSED|timed out/i.test(error.message));
     console.error("Login failed", error);
     return NextResponse.json(
-      { error: "Login is unavailable. Check the database configuration." },
+      {
+        error: configurationError
+          ? "Sign in is not connected to MongoDB yet. Ask the site administrator to verify the Atlas connection and network access."
+          : "Sign in could not be completed. Please try again shortly.",
+        code: configurationError ? "DATABASE_UNAVAILABLE" : "LOGIN_FAILED",
+      },
       { status: 503 },
     );
   }
