@@ -28,7 +28,14 @@ import {
 } from "lucide-react";
 
 type MatchItem = { id:string;sport:string;league:string;state:string;clock:string;home:string;away:string;a:string;b:string;sa:string;sb:string;source:string };
+type FeedItem = { source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
 const initialMatches: MatchItem[] = [];
+
+const readableFeedText = (value: string) => value
+  .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+  .replace(/<[^>]*>/g, " ").replace(/Continue reading\s*\.{0,3}/gi, " ")
+  .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
+  .replace(/\s+/g, " ").trim();
 
 const initialStories = [
   {
@@ -174,7 +181,7 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
   const [stories, setStories] = useState(initialStories);
-  const [externalNews, setExternalNews] = useState<{source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string}[]>([]);
+  const [externalNews, setExternalNews] = useState<FeedItem[]>([]);
   const [sourceHealth, setSourceHealth] = useState<{source:string;sport:string;status:string;items:number}[]>([]);
   const [wireLoading, setWireLoading] = useState(true);
 
@@ -240,7 +247,7 @@ export default function Home() {
     return () => stream.close();
   }, []);
   useEffect(() => {
-    const refresh = () => fetch("/api/external-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items); if(data?.health)setSourceHealth(data.health); }).catch(() => {}).finally(()=>setWireLoading(false));
+    const refresh = () => fetch("/api/external-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items.map((item:FeedItem)=>({...item,title:readableFeedText(item.title),excerpt:readableFeedText(item.excerpt)}))); if(data?.health)setSourceHealth(data.health); }).catch(() => {}).finally(()=>setWireLoading(false));
     refresh();
     const timer=window.setInterval(refresh,15*60*1000);
     return()=>window.clearInterval(timer);
@@ -874,7 +881,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="external-desk inner" data-reveal><header><span>INTERNATIONAL NEWSWIRE</span><h2>Latest from the global game</h2><p>Current syndicated headlines from recognised publishers, preserved with attribution and direct source links.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking international desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url}><span>{item.sport} · {item.source}</span><h3>{item.title}</h3><p>{item.excerpt}</p><small>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"} <ArrowRight/></small></a>)}</div>:<div className="wire-loading"><Radio/>Sources are temporarily unavailable. Automatic retry is active.</div>}</section>
+      <section className="external-desk inner" data-reveal><header><span>INTERNATIONAL NEWSWIRE</span><h2>Latest from the global game</h2><p>Current syndicated headlines from recognised publishers, preserved with attribution and direct source links.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking international desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url} aria-label={`Read ${item.title} at ${item.source}`}><div className="wire-source"><i aria-hidden="true">{item.source.split(/\s+/).map(word=>word[0]).join("").slice(0,3)}</i><span>{item.sport}<b>{item.source}</b></span></div><h3>{item.title}</h3>{item.excerpt&&<p>{item.excerpt}</p>}<small><time dateTime={item.publishedAt}>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"}</time><em>Open original <ArrowRight/></em></small></a>)}</div>:<div className="wire-loading"><Radio/>Sources are temporarily unavailable. Automatic retry is active.</div>}</section>
 
       <section className="newsletter inner" id="newsletter" data-reveal>
         <div>
