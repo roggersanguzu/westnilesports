@@ -164,6 +164,7 @@ function Mark() {
 
 export default function Home() {
   const [menu, setMenu] = useState(false);
+  const [openNav, setOpenNav] = useState("");
   const [hideScores, setHideScores] = useState(false);
   const [activeSport, setActiveSport] = useState("All");
   const [scoreIndex, setScoreIndex] = useState(0);
@@ -304,10 +305,11 @@ export default function Home() {
             <Mark />
           </a>
           <div className={`navlinks ${menu ? "open" : ""}`}>
-            <div className="nav-item">
+            <div className={`nav-item ${openNav === "latest" ? "expanded" : ""}`}>
               <a href="/latest">
                 Latest <ChevronDown />
               </a>
+              <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "latest" ? "" : "latest")} aria-label="Toggle latest links" aria-expanded={openNav === "latest"}><ChevronDown /></button>
               <div className="mega">
                 <b>Latest coverage</b>
                 <a href="/latest">Top stories</a>
@@ -316,10 +318,11 @@ export default function Home() {
                 <a href="/latest?type=opinion">Opinion</a>
               </div>
             </div>
-            <div className="nav-item">
+            <div className={`nav-item local-nav ${openNav === "local" ? "expanded" : ""}`}>
               <a href="/local">
                 West Nile <ChevronDown />
               </a>
+              <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "local" ? "" : "local")} aria-label="Toggle West Nile links" aria-expanded={openNav === "local"}><ChevronDown /></button>
               <div className="mega">
                 <b>Our region</b>
                 <a href="/sports/football">Football</a>
@@ -329,10 +332,11 @@ export default function Home() {
                 <a href="/grassroots">Schools and grassroots</a>
               </div>
             </div>
-            <div className="nav-item">
+            <div className={`nav-item international-nav ${openNav === "international" ? "expanded" : ""}`}>
               <a href="/international">
                 International <ChevronDown />
               </a>
+              <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "international" ? "" : "international")} aria-label="Toggle international links" aria-expanded={openNav === "international"}><ChevronDown /></button>
               <div className="mega">
                 <b>World sport</b>
                 <a href="/competitions/premier-league">Premier League</a>
@@ -342,10 +346,11 @@ export default function Home() {
                 <a href="/sports/motorsport">Motorsport</a>
               </div>
             </div>
-            <div className="nav-item">
+            <div className={`nav-item ${openNav === "scores" ? "expanded" : ""}`}>
               <a href="/scores">
                 Scores <span className="nav-live" /> <ChevronDown />
               </a>
+              <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "scores" ? "" : "scores")} aria-label="Toggle score links" aria-expanded={openNav === "scores"}><ChevronDown /></button>
               <div className="mega">
                 <b>Match centre</b>
                 <a href="/scores?view=live">Live now</a>
@@ -354,10 +359,11 @@ export default function Home() {
                 <a href="/tables">Tables</a>
               </div>
             </div>
-            <div className="nav-item">
+            <div className={`nav-item ${openNav === "fans" ? "expanded" : ""}`}>
               <a href="/fan-zone">
                 Fan zone <ChevronDown />
               </a>
+              <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "fans" ? "" : "fans")} aria-label="Toggle fan-zone links" aria-expanded={openNav === "fans"}><ChevronDown /></button>
               <div className="mega right">
                 <b>Take part</b>
                 <a href="/fan-zone/hot-takes">Hot takes</a>
