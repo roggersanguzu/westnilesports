@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/monitor-sources",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/sync-feeds",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

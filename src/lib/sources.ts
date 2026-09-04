@@ -1,0 +1,58 @@
+export const monitoredSources = [
+  {
+    id: "fufa",
+    name: "FUFA",
+    region: "Uganda",
+    url: "https://fufauganda.com/category/league-football/",
+    authority: "official",
+  },
+  {
+    id: "uganda-football",
+    name: "Uganda Football",
+    region: "Uganda",
+    url: "https://www.ugandafootball.com/directory.php",
+    authority: "competition",
+  },
+  {
+    id: "kawowo",
+    name: "Kawowo Sports",
+    region: "East Africa",
+    url: "https://kawowo.com/",
+    authority: "publisher",
+  },
+  {
+    id: "pulse-uganda",
+    name: "Pulse Sports Uganda",
+    region: "Uganda",
+    url: "https://www.pulsesports.ug/",
+    authority: "publisher",
+  },
+  {
+    id: "supersport",
+    name: "SuperSport",
+    region: "Africa",
+    url: "https://supersport.com/scores",
+    authority: "broadcaster",
+  },
+  {
+    id: "espn",
+    name: "ESPN",
+    region: "International",
+    url: "https://www.espn.com/soccer/scoreboard",
+    authority: "publisher",
+  },
+  {
+    id: "sky-sports",
+    name: "Sky Sports",
+    region: "International",
+    url: "https://www.skysports.com/football-scores-fixtures",
+    authority: "broadcaster",
+  },
+  {
+    id: "sofascore",
+    name: "Sofascore",
+    region: "International",
+    url: "https://www.sofascore.com/",
+    authority: "data",
+  },
+] as const;

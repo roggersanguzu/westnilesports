@@ -1,0 +1,1005 @@
+"use client";
+/* eslint-disable @next/next/no-html-link-for-pages, react/no-unescaped-entities */
+
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Bell,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Eye,
+  Flame,
+  Headphones,
+  Mail,
+  MapPin,
+  Menu,
+  Mic2,
+  Play,
+  Radio,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  X,
+  Zap,
+} from "lucide-react";
+
+const initialMatches = [
+  {
+    id: "ondu-paidha",
+    sport: "Football",
+    league: "FUFA BIG LEAGUE",
+    state: "LIVE",
+    clock: "67'",
+    home: "Onduparaka FC",
+    away: "Paidha Black Angels",
+    a: "ON",
+    b: "PB",
+    sa: "2",
+    sb: "1",
+    source: "Official club desk",
+  },
+  {
+    id: "arua-koboko",
+    sport: "Volleyball",
+    league: "WEST NILE OPEN",
+    state: "LIVE",
+    clock: "SET 4",
+    home: "Arua City VC",
+    away: "Koboko VC",
+    a: "AC",
+    b: "KV",
+    sa: "2",
+    sb: "1",
+    source: "Venue reporter",
+  },
+  {
+    id: "falcons-rhinos",
+    sport: "Basketball",
+    league: "REGIONAL SERIES",
+    state: "BREAK",
+    clock: "Q3",
+    home: "Arua Falcons",
+    away: "Nile Rhinos",
+    a: "AF",
+    b: "NR",
+    sa: "54",
+    sb: "49",
+    source: "Venue reporter",
+  },
+  {
+    id: "uganda-kenya",
+    sport: "Rugby",
+    league: "EAST AFRICA CUP",
+    state: "UPCOMING",
+    clock: "SAT 4:00 PM",
+    home: "Uganda",
+    away: "Kenya",
+    a: "UG",
+    b: "KE",
+    sa: "",
+    sb: "",
+    source: "Official schedule",
+  },
+  {
+    id: "ipswich-liverpool",
+    sport: "Football",
+    league: "PREMIER LEAGUE",
+    state: "UPCOMING",
+    clock: "8:00 PM",
+    home: "Ipswich Town",
+    away: "Liverpool",
+    a: "IP",
+    b: "LIV",
+    sa: "",
+    sb: "",
+    source: "Sky Sports",
+  },
+];
+
+const initialStories = [
+  {
+    slug: "onduparaka-season-drive",
+    category: "Local football",
+    title: "Onduparaka begin a new chapter with the region firmly behind them",
+    summary:
+      "The Caterpillars are building for the new campaign with renewed purpose, community backing and a clear route forward.",
+    time: "2 hours ago",
+    read: "6 min",
+    art: "football",
+    image: "/images/football-report.jpg",
+  },
+  {
+    slug: "arua-volleyball-finals",
+    category: "Volleyball",
+    title: "Arua City volleyball finals deliver a night to remember",
+    summary:
+      "Long rallies, full stands and a five set contest show why the game is growing quickly across West Nile.",
+    time: "3 hours ago",
+    read: "4 min",
+    art: "volleyball",
+    image: "/images/volleyball-report.jpg",
+  },
+  {
+    slug: "schools-athletics-future",
+    category: "Athletics",
+    title: "School athletics is creating the region's next wave of champions",
+    summary:
+      "Coaches from Nebbi, Moyo and Yumbe explain how better competition is uncovering exceptional young talent.",
+    time: "5 hours ago",
+    read: "7 min",
+    art: "athletics",
+    image: "/images/west-nile-hero.png",
+  },
+  {
+    slug: "basketball-arua-falcons",
+    category: "Basketball",
+    title: "Arua Falcons put youth development at the centre of their plan",
+    summary:
+      "The new programme pairs league competition with coaching clinics for emerging players.",
+    time: "6 hours ago",
+    read: "5 min",
+    art: "basketball",
+    image: "/images/basketball-report.jpg",
+  },
+  {
+    slug: "women-sport-west-nile",
+    category: "Women in sport",
+    title: "The women changing the shape of sport in West Nile",
+    summary:
+      "Players, coaches and officials are opening more routes into competitive sport across the region.",
+    time: "Yesterday",
+    read: "8 min",
+    art: "women",
+    image: "/images/volleyball-report.jpg",
+  },
+  {
+    slug: "international-weekend-guide",
+    category: "World sport",
+    title: "Your complete guide to the international sporting weekend",
+    summary:
+      "Key fixtures, broadcast times and the stories that matter from football, rugby, basketball and motorsport.",
+    time: "Yesterday",
+    read: "9 min",
+    art: "world",
+    image: "/images/football-report.jpg",
+  },
+];
+
+const sports = [
+  {
+    name: "Football",
+    detail: "Fixtures, tables and analysis",
+    icon: "⚽",
+    count: "128 stories",
+  },
+  {
+    name: "Volleyball",
+    detail: "Regional league and schools",
+    icon: "🏐",
+    count: "46 stories",
+  },
+  {
+    name: "Basketball",
+    detail: "Clubs, schools and NBA",
+    icon: "🏀",
+    count: "62 stories",
+  },
+  {
+    name: "Athletics",
+    detail: "Track, road and field",
+    icon: "🏃",
+    count: "39 stories",
+  },
+  {
+    name: "Rugby",
+    detail: "Uganda and world rugby",
+    icon: "🏉",
+    count: "28 stories",
+  },
+  {
+    name: "Netball",
+    detail: "Community and elite game",
+    icon: "◉",
+    count: "31 stories",
+  },
+  {
+    name: "Boxing",
+    detail: "Local fighters and results",
+    icon: "🥊",
+    count: "22 stories",
+  },
+  {
+    name: "Motorsport",
+    detail: "Rally and Formula 1",
+    icon: "🏁",
+    count: "19 stories",
+  },
+];
+
+function Mark() {
+  return (
+    <Image
+      className="official-logo"
+      src="/images/west-nile-sports-logo.png"
+      alt="West Nile Sports"
+      width={180}
+      height={64}
+    />
+  );
+}
+
+export default function Home() {
+  const [menu, setMenu] = useState(false);
+  const [hideScores, setHideScores] = useState(false);
+  const [activeSport, setActiveSport] = useState("All");
+  const [scoreIndex, setScoreIndex] = useState(0);
+  const [subscribed, setSubscribed] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [matches, setMatches] = useState(initialMatches);
+  const [stories, setStories] = useState(initialStories);
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            observer.unobserve(entry.target);
+          }
+        }),
+      { threshold: 0.12 },
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    fetch("/api/articles?limit=6")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data?.articles?.length)
+          setStories(
+            data.articles.map(
+              (article: {
+                slug: string;
+                category: string;
+                title: string;
+                summary: string;
+                publishedAt?: string;
+                sport?: string;
+                media?: { url: string }[];
+              }) => ({
+                slug: article.slug,
+                category: article.category,
+                title: article.title,
+                summary: article.summary,
+                time: article.publishedAt
+                  ? new Date(article.publishedAt).toLocaleDateString("en-UG", {
+                      day: "numeric",
+                      month: "short",
+                    })
+                  : "Recently",
+                read: "5 min",
+                art: (article.sport || "world").toLowerCase(),
+                image: article.media?.[0]?.url || "/images/football-report.jpg",
+              }),
+            ),
+          );
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const stream = new EventSource("/api/live");
+    stream.addEventListener("matches", (event) => {
+      try {
+        const incoming = JSON.parse((event as MessageEvent).data);
+        if (Array.isArray(incoming) && incoming.length) setMatches(incoming);
+      } catch {}
+    });
+    return () => stream.close();
+  }, []);
+
+  const visible = useMemo(
+    () =>
+      activeSport === "All"
+        ? matches
+        : matches.filter((m) => m.sport === activeSport),
+    [activeSport, matches],
+  );
+  const inform = (message: string) => {
+    setNotice(message);
+    window.setTimeout(() => setNotice(""), 2600);
+  };
+
+  return (
+    <main>
+      {notice && (
+        <div className="toast" role="status">
+          {notice}
+        </div>
+      )}
+      {search && (
+        <div className="search-overlay">
+          <button onClick={() => setSearch(false)} aria-label="Close search">
+            <X />
+          </button>
+          <div>
+            <Search />
+            <input
+              autoFocus
+              placeholder="Search teams, players, competitions and stories"
+            />
+            <span>Press enter to search West Nile Sports</span>
+          </div>
+        </div>
+      )}
+
+      <div className="topline">
+        <span>
+          <Zap size={12} fill="currentColor" /> BREAKING
+        </span>
+        <p>West Nile Regional League registration opens this week</p>
+        <a href="/stories/regional-league-registration">
+          Read report <ArrowRight size={13} />
+        </a>
+      </div>
+      <header className="nav-shell">
+        <nav className="nav inner">
+          <a className="brand" href="/" aria-label="West Nile Sports home">
+            <Mark />
+          </a>
+          <div className={`navlinks ${menu ? "open" : ""}`}>
+            <div className="nav-item">
+              <a href="/latest">
+                Latest <ChevronDown />
+              </a>
+              <div className="mega">
+                <b>Latest coverage</b>
+                <a href="/latest">Top stories</a>
+                <a href="/latest?type=breaking">Breaking news</a>
+                <a href="/latest?type=analysis">Analysis</a>
+                <a href="/latest?type=opinion">Opinion</a>
+              </div>
+            </div>
+            <div className="nav-item">
+              <a href="/local">
+                West Nile <ChevronDown />
+              </a>
+              <div className="mega">
+                <b>Our region</b>
+                <a href="/sports/football">Football</a>
+                <a href="/sports/volleyball">Volleyball</a>
+                <a href="/sports/basketball">Basketball</a>
+                <a href="/sports/athletics">Athletics</a>
+                <a href="/grassroots">Schools and grassroots</a>
+              </div>
+            </div>
+            <div className="nav-item">
+              <a href="/international">
+                International <ChevronDown />
+              </a>
+              <div className="mega">
+                <b>World sport</b>
+                <a href="/competitions/premier-league">Premier League</a>
+                <a href="/competitions/champions-league">Champions League</a>
+                <a href="/competitions/afcon">AFCON</a>
+                <a href="/competitions/nba">NBA</a>
+                <a href="/sports/motorsport">Motorsport</a>
+              </div>
+            </div>
+            <div className="nav-item">
+              <a href="/scores">
+                Scores <span className="nav-live" /> <ChevronDown />
+              </a>
+              <div className="mega">
+                <b>Match centre</b>
+                <a href="/scores?view=live">Live now</a>
+                <a href="/scores?view=fixtures">Fixtures</a>
+                <a href="/scores?view=results">Results</a>
+                <a href="/tables">Tables</a>
+              </div>
+            </div>
+            <div className="nav-item">
+              <a href="/fan-zone">
+                Fan zone <ChevronDown />
+              </a>
+              <div className="mega right">
+                <b>Take part</b>
+                <a href="/fan-zone/hot-takes">Hot takes</a>
+                <a href="/fan-zone/predictions">Predictions</a>
+                <a href="/fan-zone/referee-ratings">Referee ratings</a>
+                <a href="/venues">Venue guides</a>
+              </div>
+            </div>
+          </div>
+          <div className="nav-actions">
+            <div id="preference-slot" />
+            <button onClick={() => setSearch(true)} aria-label="Search">
+              <Search size={19} />
+            </button>
+            <button
+              onClick={() => inform("You have no new alerts")}
+              aria-label="Notifications"
+            >
+              <Bell size={19} />
+              <i />
+            </button>
+            <a className="login" href="/join">
+              Join community
+            </a>
+            <button
+              className="hamb"
+              onClick={() => setMenu(!menu)}
+              aria-label="Menu"
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <section className="score-zone" id="scores">
+        <div className="score-head inner">
+          <div>
+            <span className="pulse" /> Match centre{" "}
+            <small>Verified local reports and trusted global feeds</small>
+          </div>
+          <button onClick={() => setHideScores(!hideScores)}>
+            <Eye size={15} />
+            {hideScores ? "Show scores" : "Hide scores"}
+          </button>
+        </div>
+        <div className="score-tools inner">
+          <div>
+            {["All", "Football", "Volleyball", "Basketball", "Rugby"].map(
+              (s) => (
+                <button
+                  className={activeSport === s ? "active" : ""}
+                  onClick={() => {
+                    setActiveSport(s);
+                    setScoreIndex(0);
+                  }}
+                  key={s}
+                >
+                  {s}
+                </button>
+              ),
+            )}
+          </div>
+          <div>
+            <button
+              onClick={() => setScoreIndex(Math.max(0, scoreIndex - 1))}
+              aria-label="Previous matches"
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              onClick={() =>
+                setScoreIndex(
+                  Math.min(Math.max(0, visible.length - 1), scoreIndex + 1),
+                )
+              }
+              aria-label="Next matches"
+            >
+              <ChevronRight />
+            </button>
+          </div>
+        </div>
+        <div className="score-viewport inner">
+          <div
+            className="score-scroll"
+            style={{ transform: `translateX(-${scoreIndex * 292}px)` }}
+          >
+            {visible.map((s, i) => (
+              <a className="score-card" href={`/matches/${s.id}`} key={s.id}>
+                <div className="score-meta">
+                  <span>{s.league}</span>
+                  <b className={s.state === "LIVE" ? "live" : ""}>
+                    {s.state === "LIVE" && <i />}
+                    {s.state}
+                  </b>
+                </div>
+                <div className="teams">
+                  <div>
+                    <i className={`team-logo t${i}`}>{s.a}</i>
+                    <span>{s.home}</span>
+                    <strong className={hideScores ? "blur" : ""}>
+                      {s.sa || " "}
+                    </strong>
+                  </div>
+                  <div>
+                    <i className={`team-logo t${i + 1}`}>{s.b}</i>
+                    <span>{s.away}</span>
+                    <strong className={hideScores ? "blur" : ""}>
+                      {s.sb || " "}
+                    </strong>
+                  </div>
+                </div>
+                <footer>
+                  <Clock3 size={13} />
+                  {s.clock}
+                  <span>{s.source}</span>
+                  <ChevronRight size={14} />
+                </footer>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="hero inner" data-reveal>
+        <Image
+          src={stories[0].image}
+          alt="Football players competing under stadium lights"
+          fill
+          priority
+          sizes="(max-width: 800px) 100vw, 1180px"
+        />
+        <div className="hero-shade" />
+        <div className="hero-copy">
+          <span className="eyebrow">
+            <span /> COVER STORY
+          </span>
+          <h1>
+            West Nile
+            <br />
+            <em>moves forward.</em>
+          </h1>
+          <p>
+            Original reporting on the clubs, athletes and communities shaping
+            the next era of sport across the region.
+          </p>
+          <a href="/stories/west-nile-football-new-season">
+            Read the cover story <ArrowRight size={18} />
+          </a>
+          <div className="story-info">
+            <span>WEST NILE SPORTS DESK</span>
+            <span>
+              <Clock3 size={13} /> 8 MIN READ
+            </span>
+          </div>
+        </div>
+        <a className="watch" href="/watch/west-nile-football">
+          <span>
+            <Play size={18} fill="currentColor" />
+          </span>
+          Watch report
+        </a>
+      </section>
+
+      <section className="ticker inner">
+        <span>NEWSWIRE</span>
+        <div>
+          <a href="/stories/calvary-big-league">
+            <b>01</b> Calvary FC prepare for the Big League
+          </a>
+          <i />
+          <a href="/stories/school-championships">
+            <b>02</b> School championships return across the region
+          </a>
+          <i />
+          <a href="/stories/transfer-centre">
+            <b>03</b> Regional transfer centre is open
+          </a>
+        </div>
+      </section>
+
+      <section className="latest inner" id="latest" data-reveal>
+        <div className="section-title">
+          <div>
+            <span>LATEST REPORTING</span>
+            <h2>From across the region</h2>
+          </div>
+          <a href="/latest">
+            View all reporting <ArrowRight size={16} />
+          </a>
+        </div>
+        <div className="lead-grid">
+          <a className="lead-story" href={`/stories/${stories[0].slug}`}>
+            <div className="lead-image">
+              <Image
+                src="/images/west-nile-hero.png"
+                alt=""
+                fill
+                sizes="700px"
+              />
+              <span>{stories[0].category}</span>
+            </div>
+            <div>
+              <p>
+                <Clock3 size={13} />
+                {stories[0].time} · {stories[0].read}
+              </p>
+              <h3>{stories[0].title}</h3>
+              <small>{stories[0].summary}</small>
+              <b>
+                Read full report <ArrowRight />
+              </b>
+            </div>
+          </a>
+          <div className="brief-list">
+            {stories.slice(1, 4).map((story) => (
+              <a
+                href={`/stories/${story.slug}`}
+                className="brief"
+                key={story.slug}
+              >
+                <div className={`mini-art art-${story.art}`}>
+                  <Image src={story.image} alt="" fill sizes="118px" />
+                </div>
+                <section>
+                  <span>{story.category}</span>
+                  <h3>{story.title}</h3>
+                  <p>
+                    {story.time} · {story.read}
+                  </p>
+                </section>
+                <ArrowRight />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="sports-hub" id="sports" data-reveal>
+        <div className="inner">
+          <div className="section-title light-title">
+            <div>
+              <span>EVERY GAME MATTERS</span>
+              <h2>Sport across West Nile</h2>
+            </div>
+            <a href="/sports">
+              Explore every sport <ArrowRight />
+            </a>
+          </div>
+          <div className="sport-grid">
+            {sports.map((s) => (
+              <a
+                href={`/sports/${s.name.toLowerCase()}`}
+                className="sport-tile"
+                key={s.name}
+              >
+                <i>{s.icon}</i>
+                <div>
+                  <h3>{s.name}</h3>
+                  <p>{s.detail}</p>
+                  <small>{s.count}</small>
+                </div>
+                <ArrowRight />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="trending inner" data-reveal>
+        <div className="section-title">
+          <div>
+            <span>MOST READ</span>
+            <h2>What West Nile is reading</h2>
+          </div>
+          <a href="/trending">
+            See the full list <ArrowRight />
+          </a>
+        </div>
+        <div className="rank-grid">
+          {stories.slice(1, 5).map((s, i) => (
+            <a href={`/stories/${s.slug}`} key={s.slug}>
+              <b>0{i + 1}</b>
+              <div>
+                <span>{s.category}</span>
+                <h3>{s.title}</h3>
+                <small>{1200 - i * 173} reads today</small>
+              </div>
+              <ArrowRight />
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section className="standings-section" data-reveal>
+        <div className="inner standings-grid">
+          <div>
+            <span className="kicker">COMPETITION CENTRE</span>
+            <h2>Regional table</h2>
+            <p>
+              Follow form, movement and the race for promotion through the
+              season.
+            </p>
+            <a href="/tables">
+              View complete table <ArrowRight />
+            </a>
+          </div>
+          <div className="table-card">
+            <header>
+              <b>FUFA Big League</b>
+              <span>Updated today</span>
+            </header>
+            <div className="table-head">
+              <span>POS</span>
+              <span>CLUB</span>
+              <span>P</span>
+              <span>GD</span>
+              <span>PTS</span>
+            </div>
+            {[
+              ["1", "Onduparaka FC", "4", "+6", "10"],
+              ["2", "Paidha Black Angels", "4", "+4", "9"],
+              ["3", "Nebbi Central", "4", "+2", "7"],
+              ["4", "Calvary FC", "4", "+1", "7"],
+              ["5", "Koboko Rising Stars", "4", "0", "6"],
+            ].map((r, i) => (
+              <a
+                href={`/teams/${r[1].toLowerCase().replaceAll(" ", "-")}`}
+                className="table-row"
+                key={r[1]}
+              >
+                <span className={i < 2 ? "up" : ""}>{r[0]}</span>
+                <span>
+                  <i className={`team-logo t${i}`}>{r[1].slice(0, 2)}</i>
+                  {r[1]}
+                </span>
+                <span>{r[2]}</span>
+                <span>{r[3]}</span>
+                <strong>{r[4]}</strong>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="fan-zone" id="features" data-reveal>
+        <div className="inner fan-inner">
+          <div className="fan-copy">
+            <span className="eyebrow">
+              <Sparkles size={14} /> BUILT FOR SUPPORTERS
+            </span>
+            <h2>
+              Follow it.
+              <br />
+              <em>Discuss it.</em>
+            </h2>
+            <p>Join the conversation around every match and every team.</p>
+            <div className="feature-list">
+              <a href="/fan-zone/hot-takes">
+                <span>
+                  <Flame />
+                </span>
+                <section>
+                  <b>Hot Take Battles</b>
+                  <small>Make your case and let supporters vote.</small>
+                </section>
+                <ArrowRight />
+              </a>
+              <a href="/fan-zone/voice">
+                <span>
+                  <Headphones />
+                </span>
+                <section>
+                  <b>Fan Voice</b>
+                  <small>
+                    Record a short reaction after the final whistle.
+                  </small>
+                </section>
+                <ArrowRight />
+              </a>
+              <a href="/fan-zone/badges">
+                <span>
+                  <ShieldCheck />
+                </span>
+                <section>
+                  <b>Loyalty Badges</b>
+                  <small>
+                    Follow your club and build your supporter record.
+                  </small>
+                </section>
+                <ArrowRight />
+              </a>
+            </div>
+            <a href="/fan-zone" className="gold-btn">
+              Visit the fan zone <ArrowRight size={17} />
+            </a>
+          </div>
+          <div className="live-panel">
+            <header>
+              <span>
+                <Radio /> LIVE COMMUNITY
+              </span>
+              <b>1,248 watching</b>
+            </header>
+            <div className="live-score">
+              <small>GREENLIGHT STADIUM · 78'</small>
+              <div>
+                <span>
+                  <i className="team-logo t0">ON</i>Onduparaka
+                </span>
+                <strong>
+                  2 <i /> 1
+                </strong>
+                <span>
+                  <i className="team-logo t2">PB</i>Paidha BA
+                </span>
+              </div>
+            </div>
+            <div className="momentum">
+              <span>MATCH MOMENTUM</span>
+              <svg viewBox="0 0 300 80">
+                <path d="M0 56 C40 60,45 35,75 42 S115 70,145 35 S190 48,215 25 S258 45,300 14" />
+                <line x1="0" y1="64" x2="300" y2="64" />
+              </svg>
+            </div>
+            <div className="reaction">
+              <button onClick={() => inform("Your reaction was added")}>
+                🔥 128
+              </button>
+              <button onClick={() => inform("Your reaction was added")}>
+                💚 96
+              </button>
+              <button onClick={() => inform("Your applause was added")}>
+                👏 74
+              </button>
+              <button
+                aria-label="Record voice reaction"
+                onClick={() => inform("Voice recorder is ready")}
+              >
+                <Mic2 />
+              </button>
+            </div>
+            <div className="comment">
+              <i>JM</i>
+              <p>
+                <b>Joel M.</b>
+                <br />
+                What a finish. Greenlight is alive tonight.
+              </p>
+              <small>Now</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="source-strip" data-reveal>
+        <div className="inner">
+          <span>GLOBAL COVERAGE REFERENCES</span>
+          <p>
+            International fixtures and reporting are checked against established
+            sports publishers. Rights remain with each publisher.
+          </p>
+          <div>
+            <a
+              href="https://www.espn.com/soccer/scoreboard"
+              target="_blank"
+              rel="noreferrer"
+            >
+              ESPN <ArrowRight />
+            </a>
+            <a
+              href="https://www.skysports.com/football-scores-fixtures"
+              target="_blank"
+              rel="noreferrer"
+            >
+              SKY SPORTS <ArrowRight />
+            </a>
+            <a
+              href="https://www.flashscore.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              FLASHSCORE <ArrowRight />
+            </a>
+            <a
+              href="https://www.sofascore.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              SOFASCORE <ArrowRight />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="newsletter inner" id="newsletter" data-reveal>
+        <div>
+          <span>THE WEST NILE WEEKLY</span>
+          <h2>The region's essential sports briefing</h2>
+          <p>
+            Original reporting, fixtures and the week's strongest stories every
+            Friday.
+          </p>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSubscribed(true);
+          }}
+        >
+          {subscribed ? (
+            <div className="success">
+              Subscription confirmed. Welcome to the community.
+            </div>
+          ) : (
+            <>
+              <input
+                required
+                type="email"
+                placeholder="Email address"
+                aria-label="Email address"
+              />
+              <button>
+                Subscribe <ArrowRight size={16} />
+              </button>
+              <small>Free to join. You can unsubscribe at any time.</small>
+            </>
+          )}
+        </form>
+      </section>
+
+      <footer className="footer">
+        <div className="inner footer-grid">
+          <div>
+            <a className="brand light" href="/">
+              <Mark />
+            </a>
+            <p>
+              Independent sports reporting for West Nile, Uganda and the global
+              game.
+            </p>
+            <div className="socials">
+              <a
+                href="https://x.com/westnilesports"
+                target="_blank"
+                rel="noreferrer"
+              >
+                X
+              </a>
+              <a href="/contact">
+                <Mail />
+              </a>
+              <a href="/venues">
+                <MapPin />
+              </a>
+            </div>
+          </div>
+          <div>
+            <b>SPORTS</b>
+            {sports.slice(0, 5).map((s) => (
+              <a href={`/sports/${s.name.toLowerCase()}`} key={s.name}>
+                {s.name}
+              </a>
+            ))}
+          </div>
+          <div>
+            <b>WEST NILE SPORTS</b>
+            <a href="/about">About us</a>
+            <a href="/contact">Contact newsroom</a>
+            <a href="/contributors">Become a contributor</a>
+            <a href="/editorial-policy">Editorial policy</a>
+            <a href="/advertise">Advertise</a>
+          </div>
+          <div>
+            <b>GET THE APP</b>
+            <p>
+              Personalised news, score alerts and supporter features are coming
+              soon.
+            </p>
+            <a className="footer-cta" href="/join">
+              Create free account <ArrowRight />
+            </a>
+          </div>
+        </div>
+        <div className="footer-bottom inner">
+          <span>© 2026 West Nile Sports. All rights reserved.</span>
+          <span>
+            <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> ·{" "}
+            <a href="/cookies">Cookies</a>
+          </span>
+        </div>
+      </footer>
+    </main>
+  );
+}

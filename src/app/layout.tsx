@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import { Manrope, Oswald } from "next/font/google";
+import "./globals.css";
+import PreferencesProvider from "@/components/PreferencesProvider";
+const manrope = Manrope({ variable: "--font-body", subsets: ["latin"] });
+const oswald = Oswald({ variable: "--font-display", subsets: ["latin"] });
+export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  ),
+  title: "West Nile Sports | Our Game. Our Voice.",
+  description:
+    "Independent reporting, live scores, fixtures and analysis covering football, volleyball, basketball, athletics and every major sport in West Nile.",
+  keywords: [
+    "West Nile sports",
+    "Arua sports",
+    "Uganda football",
+    "Onduparaka FC",
+    "Paidha Black Angels",
+    "West Nile volleyball",
+    "Uganda sports news",
+  ],
+  authors: [{ name: "West Nile Sports" }],
+  creator: "West Nile Sports",
+  publisher: "West Nile Sports",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_UG",
+    siteName: "West Nile Sports",
+    title: "West Nile Sports | Official regional sports coverage",
+    description:
+      "Independent reporting, live scores and analysis from West Nile and the global game.",
+    images: [
+      {
+        url: "/images/west-nile-hero.png",
+        width: 1672,
+        height: 939,
+        alt: "West Nile football under the floodlights",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@westnilesports",
+    creator: "@westnilesports",
+    images: ["/images/west-nile-hero.png"],
+  },
+  category: "sports",
+};
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsMediaOrganization",
+    name: "West Nile Sports",
+    url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+    logo:
+      process.env.NEXT_PUBLIC_OFFICIAL_LOGO_URL ||
+      `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/favicon.ico`,
+    sameAs: ["https://x.com/westnilesports"],
+    areaServed: ["West Nile", "Uganda"],
+  };
+  return (
+    <html lang="en-UG">
+      <body className={`${manrope.variable} ${oswald.variable}`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <PreferencesProvider>{children}</PreferencesProvider>
+      </body>
+    </html>
+  );
+}
