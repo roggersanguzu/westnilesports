@@ -21,7 +21,7 @@ export async function GET(request: Request) {
             id: match._id.toString(),
             sport: match.sport,
             league: match.competition,
-            state: match.status,
+            state: match.status === "FINAL" || (match.status === "SCHEDULED" && new Date(match.startsAt).getTime() < Date.now()) ? "PASSED" : match.status === "SCHEDULED" ? "UPCOMING" : match.status,
             clock:
               match.clock ||
               new Date(match.startsAt).toLocaleTimeString("en-UG", {

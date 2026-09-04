@@ -27,78 +27,8 @@ import {
   Zap,
 } from "lucide-react";
 
-const initialMatches = [
-  {
-    id: "ondu-paidha",
-    sport: "Football",
-    league: "FUFA BIG LEAGUE",
-    state: "LIVE",
-    clock: "67'",
-    home: "Onduparaka FC",
-    away: "Paidha Black Angels",
-    a: "ON",
-    b: "PB",
-    sa: "2",
-    sb: "1",
-    source: "Official club desk",
-  },
-  {
-    id: "arua-koboko",
-    sport: "Volleyball",
-    league: "WEST NILE OPEN",
-    state: "LIVE",
-    clock: "SET 4",
-    home: "Arua City VC",
-    away: "Koboko VC",
-    a: "AC",
-    b: "KV",
-    sa: "2",
-    sb: "1",
-    source: "Venue reporter",
-  },
-  {
-    id: "falcons-rhinos",
-    sport: "Basketball",
-    league: "REGIONAL SERIES",
-    state: "BREAK",
-    clock: "Q3",
-    home: "Arua Falcons",
-    away: "Nile Rhinos",
-    a: "AF",
-    b: "NR",
-    sa: "54",
-    sb: "49",
-    source: "Venue reporter",
-  },
-  {
-    id: "uganda-kenya",
-    sport: "Rugby",
-    league: "EAST AFRICA CUP",
-    state: "UPCOMING",
-    clock: "SAT 4:00 PM",
-    home: "Uganda",
-    away: "Kenya",
-    a: "UG",
-    b: "KE",
-    sa: "",
-    sb: "",
-    source: "Official schedule",
-  },
-  {
-    id: "ipswich-liverpool",
-    sport: "Football",
-    league: "PREMIER LEAGUE",
-    state: "UPCOMING",
-    clock: "8:00 PM",
-    home: "Ipswich Town",
-    away: "Liverpool",
-    a: "IP",
-    b: "LIV",
-    sa: "",
-    sb: "",
-    source: "Sky Sports",
-  },
-];
+type MatchItem = { id:string;sport:string;league:string;state:string;clock:string;home:string;away:string;a:string;b:string;sa:string;sb:string;source:string };
+const initialMatches: MatchItem[] = [];
 
 const initialStories = [
   {
@@ -243,6 +173,7 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
   const [stories, setStories] = useState(initialStories);
+  const [externalNews, setExternalNews] = useState<{source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string}[]>([]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -304,6 +235,9 @@ export default function Home() {
       } catch {}
     });
     return () => stream.close();
+  }, []);
+  useEffect(() => {
+    fetch("/api/external-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items); }).catch(() => {});
   }, []);
 
   const visible = useMemo(
@@ -544,6 +478,7 @@ export default function Home() {
                 </footer>
               </a>
             ))}
+            {visible.length === 0 && <div className="score-empty"><Radio/><span><b>Live match feed is waiting for verified data</b><small>Fixtures will appear automatically when a licensed provider or newsroom editor publishes them.</small></span></div>}
           </div>
         </div>
       </section>
@@ -923,6 +858,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {externalNews.length > 0 && <section className="external-desk inner" data-reveal><header><span>INTERNATIONAL NEWSWIRE</span><h2>Latest from the global game</h2><p>Unmodified syndicated headlines and excerpts provided by ESPN. Open each report on ESPN to read the full story.</p></header><div>{externalNews.slice(0,6).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url}><span>{item.sport} · {item.source}</span><h3>{item.title}</h3><p>{item.excerpt}</p><small>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"} <ArrowRight/></small></a>)}</div></section>}
 
       <section className="newsletter inner" id="newsletter" data-reveal>
         <div>
