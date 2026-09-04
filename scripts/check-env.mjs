@@ -20,7 +20,7 @@ if (env.MONGODB_URI && /USERNAME|PASSWORD|CLUSTER|placeholder|example/i.test(env
 for (const key of ["AUTH_SECRET", "JWT_SECRET", "CRON_SECRET", "ADMIN_BOOTSTRAP_SECRET"]) {
   if (env[key] && (env[key].length < 32 || /change|replace|example|placeholder/i.test(env[key]))) errors.push(`${key}: replace with at least 32 random characters`);
 }
-if (env.SUPERADMIN_PASSWORD && env.SUPERADMIN_PASSWORD.length < 12) errors.push("SUPERADMIN_PASSWORD: must contain at least 12 characters");
+if (env.SUPERADMIN_PASSWORD && env.SUPERADMIN_PASSWORD.length < 8) errors.push("SUPERADMIN_PASSWORD: must contain at least 8 characters");
 if (env.CLOUDINARY_URL && !env.CLOUDINARY_URL.startsWith("cloudinary://")) warnings.push("CLOUDINARY_URL: malformed and unused; remove it");
 for (const key of obsolete) if (key in env) warnings.push(`${key}: not read by the application and can be removed`);
 

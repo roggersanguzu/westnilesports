@@ -82,6 +82,15 @@ const storyData: Record<
     quote:
       "Development works when young players can see a pathway from their first session to senior competition.",
   },
+  "women-sport-west-nile": { category: "Women in sport", title: "The women changing the shape of sport in West Nile", summary: "Players, coaches and officials are opening stronger routes into competitive sport across the region.", image: "/images/volleyball-report.jpg", paragraphs: ["Women's teams are expanding the competitive calendar across football, volleyball, basketball and athletics.", "Coaches say consistent fixtures, safe facilities and visible leadership roles are essential to retaining talented players.", "Our newsroom will follow verified competitions and profile the people building lasting opportunities in every district."], quote: "A strong sporting region gives girls and women a clear place to compete, coach and lead." },
+  "international-weekend-guide": { category: "World sport", title: "The international sporting weekend", summary: "The major fixtures, broadcast windows and stories followed by supporters across West Nile.", image: "/images/football-report.jpg", paragraphs: ["The weekend programme brings together leading club football, basketball, rugby and motorsport events.", "Fixture times can change, so schedules are checked against official competitions and established publishers before publication.", "West Nile Sports adds local context, including African players, Ugandan interests and the conversations shaping supporter communities."], quote: "Global coverage is most useful when it is accurate, attributed and connected to the audience it serves." },
+  "regional-league-registration": { category: "Regional football", title: "West Nile Regional League registration opens", summary: "Clubs prepare their documentation, player lists and venue requirements for the new regional campaign.", image: "/images/community-sport.jpg", paragraphs: ["Participating clubs are expected to complete competition and player registration requirements before the published deadline.", "Team officials should use the formal organiser channels for fees, eligibility guidance and document submission.", "Confirmed dates and official notices will be reflected in the West Nile Sports competition centre."], quote: "Clear registration protects clubs, players and the integrity of the competition." },
+  "west-nile-football-new-season": { category: "Football", title: "West Nile clubs set priorities for the new season", summary: "Recruitment, preparation and youth development lead the agenda across the region.", image: "/images/football-report.jpg", paragraphs: ["Clubs are balancing immediate competition targets with the need to create reliable development structures.", "Pre-season programmes place fitness, squad depth and home support at the centre of preparations.", "West Nile Sports will track confirmed transfers, fixtures and official squad announcements."], quote: "A successful season is built through planning long before the opening whistle." },
+  "calvary-big-league": { category: "FUFA Big League", title: "Calvary prepare for the demands of the Big League", summary: "The club's campaign depends on home form, squad availability and disciplined performances away.", image: "/images/football-report.jpg", paragraphs: ["Calvary's technical staff are preparing the squad for a schedule that rewards consistency and recovery.", "Regional support provides an important advantage, but away results will remain central to the club's ambitions.", "Fixtures, results and table movement will be updated from official competition information."], quote: "Consistency across the full calendar separates promotion contenders from the chasing group." },
+  "school-championships": { category: "Schools sport", title: "Schools championship calendar puts development first", summary: "District competition gives young players a structured route to regional selection.", image: "/images/community-sport.jpg", paragraphs: ["Schools are coordinating preparation around academic schedules and district qualification events.", "Organisers have emphasised eligibility, safeguarding and accurate registration for every participant.", "Our grassroots desk will publish confirmed venues, dates and results as organisers release them."], quote: "School sport should combine serious competition with safety, learning and opportunity." },
+  "transfer-centre": { category: "Transfer centre", title: "West Nile transfer centre", summary: "Confirmed player movement, club announcements and squad registration in one responsible tracker.", image: "/images/football-report.jpg", paragraphs: ["Only completed transfers and attributable club statements are presented as confirmed.", "Negotiations and supporter claims remain clearly labelled until clubs or competition officials provide verification.", "The tracker covers regional clubs and West Nile players moving through Uganda's national game."], quote: "Accuracy matters more than speed when a report can affect a player's career." },
+  "west-nile-boxing-future": { category: "Boxing", title: "West Nile's young fighters prepare for the national stage", summary: "Local gyms are connecting disciplined training with safer routes into recognised competition.", image: "/images/boxing-report.jpg", paragraphs: ["Coaches are focusing on conditioning, technical fundamentals and responsible weight management.", "Access to sanctioned bouts and qualified officials remains vital for long-term athlete development.", "Verified cards and results will be published through the boxing desk."], quote: "Good boxing development begins with safety, discipline and qualified coaching." },
+  "northern-rally-preview": { category: "Motorsport", title: "Rally crews prepare for the demanding northern route", summary: "Crews, machines and spectator safety define the build-up to the next regional event.", image: "/images/motorsport-report.jpg", paragraphs: ["Teams are completing mechanical preparation and route planning ahead of competition.", "Spectators should use designated viewing areas and follow marshal instructions throughout the event.", "The motorsport desk will carry confirmed entries, stage information and official results."], quote: "The strongest rally weekend combines competition, organisation and spectator safety." },
 };
 const sportData: Record<
   string,
@@ -156,6 +165,10 @@ const sportData: Record<
       "Athlete development explained",
     ],
   },
+  rugby: { description: "West Nile clubs, Uganda Rugby and the international fixtures followed across the region.", image: "/images/community-sport.jpg", competitions: ["Uganda Rugby Premiership", "East Africa Cup", "Schools Rugby", "Rugby World Cup"], stories: ["Regional rugby development", "Uganda fixture guide", "Schools build contact skills safely"] },
+  netball: { description: "Community, schools and elite netball with a focus on the women growing the game.", image: "/images/community-sport.jpg", competitions: ["West Nile Schools Netball", "Uganda Netball League", "District Championships", "International Netball"], stories: ["Schools calendar", "Coaching and officiating", "Regional players to follow"] },
+  boxing: { description: "Local gyms, sanctioned contests and the fighters representing West Nile nationally.", image: "/images/boxing-report.jpg", competitions: ["Regional Boxing Card", "Uganda Open", "National Championships", "Olympic Boxing"], stories: ["Young fighters prepare", "Gym safety and development", "Verified national results"] },
+  motorsport: { description: "Ugandan rallying, regional crews and the international racing followed in West Nile.", image: "/images/motorsport-report.jpg", competitions: ["Uganda Rally Championship", "Pearl of Africa Rally", "Formula 1", "World Rally Championship"], stories: ["Northern route preview", "Crew and machine profiles", "Spectator safety guide"] },
 };
 const matchData: Record<
   string,
@@ -190,6 +203,26 @@ const matchData: Record<
       "Set scores, match events and venue reporting from the West Nile Open.",
   },
 };
+const competitionData: Record<string, { title: string; scope: string; image: string; summary: string; facts: string[]; focus: string[] }> = {
+  afcon: { title: "Africa Cup of Nations", scope: "African international football", image: "/images/football-report.jpg", summary: "Tournament reporting for West Nile supporters, with Uganda Cranes context, verified schedules and the major stories shaping African football.", facts: ["National teams from across CAF", "Qualification, group and knockout coverage", "Fixtures checked against official competition releases"], focus: ["Uganda Cranes squad and qualification news", "East African players to follow", "Match guides and tactical analysis"] },
+  "premier-league": { title: "Premier League", scope: "English club football", image: "/images/football-report.jpg", summary: "Fixtures, results and considered analysis from the league most widely followed by supporters across West Nile.", facts: ["Twenty-club league season", "Weekend and midweek match centre", "Official schedules and trusted publisher references"], focus: ["Title and European qualification race", "African players across the league", "Relegation form and decisive fixtures"] },
+  "champions-league": { title: "UEFA Champions League", scope: "European club football", image: "/images/football-report.jpg", summary: "The leading European club competition presented with match times, knockout context and the players West Nile supporters follow.", facts: ["League phase and knockout rounds", "European club champions", "Verified broadcast and fixture information"], focus: ["Knockout draw explained", "African players in the competition", "Final route and form guide"] },
+  "fufa-big-league": { title: "FUFA Big League", scope: "Uganda national football", image: "/images/football-report.jpg", summary: "The promotion race, verified tables and match reporting for Onduparaka, Paidha Black Angels and every club competing at this level.", facts: ["Uganda's national second tier", "Promotion and relegation coverage", "Club and FUFA verified match information"], focus: ["West Nile club form", "Home and away fixture guides", "Promotion race table"] },
+  "west-nile-regional-league": { title: "West Nile Regional League", scope: "Regional football", image: "/images/community-sport.jpg", summary: "District clubs, emerging players and the pathway from West Nile competition into Uganda's national leagues.", facts: ["Clubs from across West Nile", "Regional qualification pathway", "Community venue reporting"], focus: ["Registration and fixture calendar", "District derbies", "Players ready for the next level"] },
+  "uganda-cup": { title: "Stanbic Uganda Cup", scope: "Ugandan knockout football", image: "/images/football-report.jpg", summary: "Round-by-round coverage of Uganda's national knockout competition and the West Nile clubs pursuing a cup run.", facts: ["National knockout format", "Regional and top-flight clubs", "Official draw and result verification"], focus: ["West Nile club progress", "Next-round draw", "Cup stories and giant-killings"] },
+  nba: { title: "NBA", scope: "World basketball", image: "/images/basketball-report.jpg", summary: "Selected NBA reporting, results and player stories for West Nile's growing basketball community.", facts: ["Regular season and playoffs", "Eastern and Western conferences", "Official league schedule references"], focus: ["African players and pathways", "Playoff race", "Lessons for local player development"] },
+  "west-nile-open": { title: "West Nile Open", scope: "Regional volleyball", image: "/images/volleyball-report.jpg", summary: "Match schedules, set-by-set results and team reporting from one of the region's key volleyball events.", facts: ["Men's and women's competition", "Club and school talent", "Venue-verified results"], focus: ["Arua City VC campaign", "Koboko challengers", "Finals and player awards"] },
+  "schools-ball-games": { title: "Schools Ball Games", scope: "Schools sport", image: "/images/community-sport.jpg", summary: "Safeguarding-conscious coverage of the schools, teachers and young athletes competing across West Nile.", facts: ["District and regional stages", "Multiple team sports", "Results confirmed with organisers"], focus: ["Qualification calendar", "Schools to watch", "Player welfare and development"] },
+  "national-volleyball-league": { title: "National Volleyball League", scope: "Uganda volleyball", image: "/images/volleyball-report.jpg", summary: "Uganda's leading clubs, West Nile representatives and the national volleyball stories that matter locally.", facts: ["National club competition", "Men's and women's divisions", "Federation-confirmed schedules"], focus: ["West Nile player representation", "League table", "National team pathway"] },
+  "beach-volleyball": { title: "Beach Volleyball", scope: "Volleyball", image: "/images/volleyball-report.jpg", summary: "Tournament calendars, partnerships and national-team pathways in Uganda's beach game.", facts: ["Two-player team format", "National and international events", "Outdoor competition guides"], focus: ["Ugandan pairs", "Regional participation", "Qualification events"] },
+  "regional-series": { title: "West Nile Regional Basketball Series", scope: "Regional basketball", image: "/images/basketball-report.jpg", summary: "Fixtures, standings and player development from the clubs building competitive basketball across the region.", facts: ["Community-based clubs", "Regular regional fixtures", "Verified venue results"], focus: ["Arua Falcons", "Youth minutes", "Regional standings"] },
+  "schools-basketball": { title: "Schools Basketball", scope: "Youth basketball", image: "/images/basketball-report.jpg", summary: "School programmes, district tournaments and the pathway connecting young West Nile players to senior clubs.", facts: ["Boys' and girls' competition", "District qualification", "Player safeguarding"], focus: ["Tournament calendar", "Coaching clinics", "Emerging teams"] },
+  "national-basketball-league": { title: "National Basketball League", scope: "Uganda basketball", image: "/images/basketball-report.jpg", summary: "Uganda's national club competition, covered through the players, coaches and development routes relevant to West Nile.", facts: ["National club divisions", "Regular season and playoffs", "Official federation results"], focus: ["West Nile-connected players", "Playoff picture", "Club development models"] },
+  "district-trials": { title: "West Nile District Athletics Trials", scope: "Regional athletics", image: "/images/athletics-report.jpg", summary: "Verified event information and athlete pathways from district trials into regional and national championships.", facts: ["Track and field disciplines", "District selection", "Schools and club athletes"], focus: ["Registration requirements", "Qualifying standards", "Athletes to follow"] },
+  "national-championships": { title: "Uganda National Athletics Championships", scope: "Uganda athletics", image: "/images/athletics-report.jpg", summary: "Championship schedules and West Nile athlete performances across track and field disciplines.", facts: ["National championship programme", "Senior and development athletes", "Federation-verified results"], focus: ["West Nile qualifiers", "Final results", "National selection implications"] },
+  "road-running": { title: "Road Running", scope: "Athletics", image: "/images/athletics-report.jpg", summary: "Local races, Ugandan distance athletes and practical reporting on the road-running calendar.", facts: ["Community and elite races", "Road safety information", "Verified results"], focus: ["Regional race calendar", "Distance athlete profiles", "Training and recovery"] },
+  "world-athletics": { title: "World Athletics", scope: "International athletics", image: "/images/athletics-report.jpg", summary: "Major global championships and Ugandan performances, interpreted for athletics followers across West Nile.", facts: ["Track, field and road events", "Global championship calendar", "Official result references"], focus: ["Team Uganda", "Championship qualification", "World-leading performances"] },
+};
 async function findArticle(slug: string) {
   try {
     await connectMongo();
@@ -208,12 +241,14 @@ export async function generateMetadata({
   const { section, slug } = await params;
   const article = section === "stories" ? await findArticle(slug) : null;
   const local = storyData[slug];
-  const title = article?.title || local?.title || titleFrom(slug);
+  const competition = section === "competitions" ? competitionData[slug] : null;
+  const title = article?.title || local?.title || competition?.title || titleFrom(slug);
   return {
     title: `${title} | West Nile Sports`,
     description:
       article?.summary ||
       local?.summary ||
+      competition?.summary ||
       `Verified ${title} coverage from West Nile Sports.`,
     alternates: { canonical: `/${section}/${slug}` },
     openGraph: {
@@ -222,6 +257,7 @@ export async function generateMetadata({
       images: [
         article?.media?.[0]?.url ||
           local?.image ||
+          competition?.image ||
           "/images/west-nile-hero.png",
       ],
     },
@@ -236,6 +272,7 @@ export default async function DetailPage({
   if (section === "fan-zone") return <FanFeature slug={slug} />;
   if (section === "sports") return <SportPage slug={slug} />;
   if (section === "matches") return <MatchPage slug={slug} />;
+  if (section === "competitions") return <CompetitionPage slug={slug} />;
   const article = section === "stories" ? await findArticle(slug) : null;
   const local = storyData[slug];
   const title = article?.title || local?.title || titleFrom(slug);
@@ -302,6 +339,10 @@ export default async function DetailPage({
       </article>
     </main>
   );
+}
+function CompetitionPage({ slug }: { slug: string }) {
+  const competition = competitionData[slug] || { title: titleFrom(slug), scope: "Competition centre", image: "/images/community-sport.jpg", summary: `Verified schedules, results and analysis for ${titleFrom(slug)}.`, facts: ["Official fixture monitoring", "Confirmed results and standings", "Newsroom analysis"], focus: ["Latest competition news", "Fixtures and results", "Teams and players to follow"] };
+  return <main className="context-page competition-detail"><DetailNav section="competitions"/><header><img src={competition.image} alt=""/><div><span>{competition.scope}</span><h1>{competition.title}</h1><p>{competition.summary}</p></div></header><section><div className="competition-facts">{competition.facts.map((fact) => <span key={fact}><Trophy/><b>{fact}</b></span>)}</div><div className="context-block"><h2>Coverage focus</h2><div className="context-stories">{competition.focus.map((item, index) => <Link href={`/latest?competition=${slug}`} key={item}><b>0{index + 1}</b><span>{item}<small>West Nile Sports competition desk</small></span><ArrowRight/></Link>)}</div></div></section></main>;
 }
 function DetailNav({ section }: { section: string }) {
   return (

@@ -16,11 +16,11 @@ export async function POST(request: NextRequest) {
     SUPERADMIN_PASSWORD: password,
     SUPERADMIN_PHONE: phone,
   } = process.env;
-  if (!name || !email || !password || password.length < 12)
+  if (!name || !email || !password || password.length < 8)
     return NextResponse.json(
       {
         error:
-          "Configure valid SUPERADMIN_NAME, SUPERADMIN_EMAIL and a password of at least 12 characters",
+          "Configure valid SUPERADMIN_NAME, SUPERADMIN_EMAIL and a password of at least 8 characters",
       },
       { status: 503 },
     );

@@ -7,7 +7,7 @@ import { User } from "@/models/User";
 import { AuditLog } from "@/models/AuditLog";
 const schema = z.object({
   action: z.enum(["SUSPEND", "UNSUSPEND", "RESET_PASSWORD", "CHANGE_ROLE"]),
-  temporaryPassword: z.string().min(12).optional(),
+  temporaryPassword: z.string().min(8).optional(),
   role: z.enum(["ADMIN", "CONTRIBUTOR", "FAN"]).optional(),
 });
 export async function PATCH(

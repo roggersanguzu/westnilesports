@@ -7,7 +7,7 @@ import { createSession, sessionCookie } from "@/lib/auth";
 const schema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.email(),
-  password: z.string().min(10).max(128),
+  password: z.string().min(8).max(128),
   sports: z.array(z.string()).max(12).default([]),
 });
 export async function POST(request: Request) {
