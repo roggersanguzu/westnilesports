@@ -26,19 +26,20 @@ const articleSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  await connectMongo();
   const page = Math.max(
     1,
     Number(request.nextUrl.searchParams.get("page")) || 1,
   );
   const limit = Math.min(
-    30,
+    50,
     Math.max(1, Number(request.nextUrl.searchParams.get("limit")) || 12),
   );
   const filter: Record<string, unknown> = { status: "PUBLISHED" };
   const sport = request.nextUrl.searchParams.get("sport");
   if (sport) filter.sport = sport;
-  const [articles, total] = await Promise.all([
+  try {
+    await connectMongo();
+    const [articles, total] = await Promise.all([
     Article.find(filter)
       .sort({ publishedAt: -1 })
       .skip((page - 1) * limit)
@@ -47,10 +48,10 @@ export async function GET(request: NextRequest) {
       .lean(),
     Article.countDocuments(filter),
   ]);
-  return NextResponse.json({
-    articles,
-    pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-  });
+    return NextResponse.json({ articles, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  } catch {
+    return NextResponse.json({ articles: [], pagination: { page, limit, total: 0, pages: 0 }, mode: "editorial-fallback" }, { headers: { "Cache-Control": "no-store" } });
+  }
 }
 
 export async function POST(request: NextRequest) {

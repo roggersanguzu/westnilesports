@@ -16,7 +16,7 @@ const obsolete = ["NEXT_PUBLIC_SITE_NAME", "NEXT_PUBLIC_SITE_DESCRIPTION", "NEXT
 const errors = [];
 const warnings = [];
 for (const key of required) if (!env[key]) errors.push(`${key}: missing`);
-if (env.MONGODB_URI && /USERNAME|PASSWORD|CLUSTER|placeholder|example/i.test(env.MONGODB_URI)) errors.push("MONGODB_URI: replace the template with your MongoDB Atlas connection string");
+if (env.MONGODB_URI && /\/\/(?:USERNAME|YOUR_USERNAME):|:(?:PASSWORD|YOUR_PASSWORD)@|@(?:CLUSTER|YOUR_CLUSTER)\.|placeholder|example\.com/i.test(env.MONGODB_URI)) errors.push("MONGODB_URI: replace the template with your MongoDB Atlas connection string");
 for (const key of ["AUTH_SECRET", "JWT_SECRET", "CRON_SECRET", "ADMIN_BOOTSTRAP_SECRET"]) {
   if (env[key] && (env[key].length < 32 || /change|replace|example|placeholder/i.test(env[key]))) errors.push(`${key}: replace with at least 32 random characters`);
 }

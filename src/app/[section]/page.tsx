@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { connectMongo } from "@/lib/mongodb";
 import { ContentEntry } from "@/models/ContentEntry";
+import { Article } from "@/models/Article";
+import { optimizedMediaUrl } from "@/lib/media";
 
 type Card = { label: string; title: string; summary: string; href: string; image: string };
 
@@ -64,10 +66,18 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
   const { section } = await params;
   type StoredSection = { eyebrow?: string; title: string; summary: string; image?: {url?:string} };
   let stored: StoredSection | null = null;
-  try { await connectMongo(); stored = await ContentEntry.findOne({kind:"SECTION",slug:section,status:"PUBLISHED"}).lean() as StoredSection | null; } catch {}
+  let publishedCards: Card[] = [];
+  try {
+    await connectMongo();
+    stored = await ContentEntry.findOne({kind:"SECTION",slug:section,status:"PUBLISHED"}).lean() as StoredSection | null;
+    if (["local","latest","trending"].includes(section)) {
+      const articles = await Article.find({status:"PUBLISHED",...(section === "local" ? {category:{$not:/world|international/i}} : {})}).sort(section === "trending" ? {views:-1,publishedAt:-1} : {publishedAt:-1}).limit(50).lean() as unknown as {slug:string;category:string;title:string;summary:string;media?:{url:string}[]}[];
+      publishedCards = articles.map((article) => ({label:article.category,title:article.title,summary:article.summary,href:`/stories/${article.slug}`,image:optimizedMediaUrl(article.media?.[0]?.url || "/images/community-sport.jpg",720)}));
+    }
+  } catch {}
   const fallback = copy[section] ?? ["West Nile Sports", section.replaceAll("-", " "), "Focused reporting and practical information from the West Nile Sports newsroom."];
   const [eyebrow, title, intro] = stored ? [stored.eyebrow || fallback[0], stored.title, stored.summary] : fallback;
-  const cards = section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
+  const cards = publishedCards.length ? publishedCards : section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
   return <main className="section-landing">
     <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span></nav>
     <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
