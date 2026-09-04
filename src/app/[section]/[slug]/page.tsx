@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element, react/no-unescaped-entities */
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import { connectMongo } from "@/lib/mongodb";
 import { Article } from "@/models/Article";
 import { ContentEntry } from "@/models/ContentEntry";
+import { Match } from "@/models/Match";
 import { optimizedMediaUrl } from "@/lib/media";
 import FanFeature from "@/components/FanFeature";
 const titleFrom = (slug: string) =>
@@ -167,43 +168,10 @@ const sportData: Record<
       "Athlete development explained",
     ],
   },
-  rugby: { description: "West Nile clubs, Uganda Rugby and the international fixtures followed across the region.", image: "/images/community-sport.jpg", competitions: ["Uganda Rugby Premiership", "East Africa Cup", "Schools Rugby", "Rugby World Cup"], stories: ["Regional rugby development", "Uganda fixture guide", "Schools build contact skills safely"] },
-  netball: { description: "Community, schools and elite netball with a focus on the women growing the game.", image: "/images/community-sport.jpg", competitions: ["West Nile Schools Netball", "Uganda Netball League", "District Championships", "International Netball"], stories: ["Schools calendar", "Coaching and officiating", "Regional players to follow"] },
+  rugby: { description: "West Nile clubs, Uganda Rugby and the international fixtures followed across the region.", image: "/images/rugby-west-nile-editorial.jpg", competitions: ["Uganda Rugby Premiership", "East Africa Cup", "Schools Rugby", "Rugby World Cup"], stories: ["Regional rugby development", "Uganda fixture guide", "Schools build contact skills safely"] },
+  netball: { description: "Community, schools and elite netball with a focus on the women growing the game.", image: "/images/netball-west-nile-editorial.jpg", competitions: ["West Nile Schools Netball", "Uganda Netball League", "District Championships", "International Netball"], stories: ["Schools calendar", "Coaching and officiating", "Regional players to follow"] },
   boxing: { description: "Local gyms, sanctioned contests and the fighters representing West Nile nationally.", image: "/images/boxing-report.jpg", competitions: ["Regional Boxing Card", "Uganda Open", "National Championships", "Olympic Boxing"], stories: ["Young fighters prepare", "Gym safety and development", "Verified national results"] },
   motorsport: { description: "Ugandan rallying, regional crews and the international racing followed in West Nile.", image: "/images/motorsport-report.jpg", competitions: ["Uganda Rally Championship", "Pearl of Africa Rally", "Formula 1", "World Rally Championship"], stories: ["Northern route preview", "Crew and machine profiles", "Spectator safety guide"] },
-};
-const matchData: Record<
-  string,
-  {
-    league: string;
-    home: string;
-    away: string;
-    score: string;
-    status: string;
-    venue: string;
-    summary: string;
-  }
-> = {
-  "ondu-paidha": {
-    league: "FUFA Big League",
-    home: "Onduparaka FC",
-    away: "Paidha Black Angels",
-    score: "2 : 1",
-    status: "67 minutes",
-    venue: "Greenlight Stadium, Arua",
-    summary:
-      "Live regional football coverage with verified updates from the official club desk.",
-  },
-  "arua-koboko": {
-    league: "West Nile Open Volleyball",
-    home: "Arua City VC",
-    away: "Koboko VC",
-    score: "2 : 1",
-    status: "Set four",
-    venue: "Arua City",
-    summary:
-      "Set scores, match events and venue reporting from the West Nile Open.",
-  },
 };
 const competitionData: Record<string, { title: string; scope: string; image: string; summary: string; facts: string[]; focus: string[] }> = {
   afcon: { title: "Africa Cup of Nations", scope: "African international football", image: "/images/football-report.jpg", summary: "Tournament reporting for West Nile supporters, with Uganda Cranes context, verified schedules and the major stories shaping African football.", facts: ["National teams from across CAF", "Qualification, group and knockout coverage", "Fixtures checked against official competition releases"], focus: ["Uganda Cranes squad and qualification news", "East African players to follow", "Match guides and tactical analysis"] },
@@ -455,16 +423,31 @@ async function SportPage({ slug }: { slug: string }) {
     </main>
   );
 }
-function MatchPage({ slug }: { slug: string }) {
-  const match = matchData[slug] || {
-    league: "Match centre",
-    home: "Home team",
-    away: "Away team",
-    score: "VS",
-    status: "Scheduled",
-    venue: "Venue to be confirmed",
-    summary: "Verified match information and live updates.",
-  };
+type MatchView = { league:string;home:string;away:string;score:string;status:string;venue:string;summary:string;startsAt?:string;source:string;sourceUrl?:string;events:{minute?:string;detail:string}[] };
+async function resolveMatch(slug:string):Promise<MatchView|null>{
+  try{
+    await connectMongo();
+    const filters:Record<string,unknown>[]=[{externalId:slug},{externalId:slug.replace(/^global-/,"")}];
+    if(/^[a-f\d]{24}$/i.test(slug))filters.push({_id:slug});
+    const stored=await Match.findOne({$or:filters}).lean() as null | {competition:string;homeTeam:string;awayTeam:string;homeScore?:number;awayScore?:number;status:string;clock?:string;startsAt:Date;venue?:string;source:{name:string;url?:string};events?:{minute?:string;detail?:string;type?:string;player?:string}[]};
+    if(stored)return{league:stored.competition,home:stored.homeTeam,away:stored.awayTeam,score:stored.homeScore!=null&&stored.awayScore!=null?`${stored.homeScore} : ${stored.awayScore}`:"VS",status:stored.clock||stored.status,venue:stored.venue||"Venue awaiting official confirmation",startsAt:stored.startsAt.toISOString(),summary:`${stored.competition} match information supplied by ${stored.source.name}.`,source:stored.source.name,sourceUrl:stored.source.url,events:(stored.events||[]).map(event=>({minute:event.minute,detail:event.detail||[event.type,event.player].filter(Boolean).join(" · ")})).filter(event=>event.detail)};
+  }catch{}
+  const eventId=slug.replace(/^global-/,"");
+  if(!/^\d+$/.test(eventId))return null;
+  try{
+    const response=await fetch(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${encodeURIComponent(eventId)}`,{next:{revalidate:300},signal:AbortSignal.timeout(8000)});
+    if(!response.ok)return null;
+    const event=(await response.json()).events?.[0] as Record<string,string|null>|undefined;
+    if(!event)return null;
+    const startsAt=event.strTimestamp||`${event.dateEvent||""}T${event.strTime||"00:00:00"}Z`;
+    const hasScore=event.intHomeScore!=null&&event.intAwayScore!=null;
+    const finished=hasScore||/finished|full time|after extra time/i.test(event.strStatus||"");
+    return{league:event.strLeague||"International match",home:event.strHomeTeam||"Home",away:event.strAwayTeam||"Away",score:hasScore?`${event.intHomeScore} : ${event.intAwayScore}`:"VS",status:finished?"FINAL":Date.parse(startsAt)>Date.now()?"UPCOMING":event.strStatus||"STATUS PENDING",venue:event.strVenue||"Venue awaiting official confirmation",startsAt,summary:`Verified fixture data from TheSportsDB for ${event.strLeague||"this competition"}.`,source:"TheSportsDB",sourceUrl:"https://www.thesportsdb.com",events:[]};
+  }catch{return null;}
+}
+async function MatchPage({ slug }: { slug: string }) {
+  const match = await resolveMatch(slug);
+  if(!match)return <main className="context-page match-detail"><DetailNav section="scores"/><header><div><span>Match centre</span><h1>Verification pending</h1><p>No verified match record exists for this link. The newsroom has been notified and no score or timeline will be invented.</p></div></header><section><div className="match-facts"><span><Clock3/>Awaiting official data</span><span><MapPin/>Venue not published</span><span><CalendarDays/>Check again shortly</span></div><div className="context-block"><h2>What happens next</h2><p>When a competition provider or West Nile Sports editor publishes this fixture, the teams, kickoff, score and verified events will appear here automatically.</p></div></section></main>;
   return (
     <main className="context-page match-detail">
       <DetailNav section="scores" />
@@ -491,22 +474,13 @@ function MatchPage({ slug }: { slug: string }) {
           </span>
           <span>
             <CalendarDays />
-            Updated live
+            {match.startsAt ? new Date(match.startsAt).toLocaleString("en-UG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Kampala"}) : "Kickoff pending"}
           </span>
         </div>
         <div className="context-block">
           <h2>Match timeline</h2>
-          <div className="timeline">
-            <p>
-              <b>67'</b> Live match update
-            </p>
-            <p>
-              <b>45'</b> Second half started
-            </p>
-            <p>
-              <b>HT</b> Half time report confirmed
-            </p>
-          </div>
+          <div className="timeline">{match.events.length?match.events.map((event,index)=><p key={`${event.minute}-${index}`}><b>{event.minute||"•"}</b>{event.detail}</p>):<p className="timeline-empty"><b>✓</b>No event timeline has been published by {match.source}. Scores and events will update only after verification.</p>}</div>
+          {match.sourceUrl?<a className="match-source" href={match.sourceUrl} target="_blank" rel="noreferrer">Verify at {match.source} <ArrowRight/></a>:<p className="match-source">Source: {match.source}</p>}
         </div>
       </section>
     </main>

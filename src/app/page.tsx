@@ -29,6 +29,7 @@ import {
 
 type MatchItem = { id:string;sport:string;league:string;state:string;clock:string;home:string;away:string;a:string;b:string;sa:string;sb:string;source:string };
 type FeedItem = { source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
+type HeroContent = { eyebrow:string;title:string;summary:string;image:string;href:string };
 const initialMatches: MatchItem[] = [];
 
 const readableFeedText = (value: string) => value
@@ -134,13 +135,13 @@ const sports = [
   {
     name: "Rugby",
     detail: "Uganda and world rugby",
-    image: "/images/community-sport.jpg",
+    image: "/images/rugby-west-nile-editorial.jpg",
     count: "Live coverage desk",
   },
   {
     name: "Netball",
     detail: "Community and elite game",
-    image: "/images/community-sport.jpg",
+    image: "/images/netball-west-nile-editorial.jpg",
     count: "Live coverage desk",
   },
   {
@@ -181,6 +182,7 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
   const [stories, setStories] = useState(initialStories);
+  const [hero, setHero] = useState<HeroContent>({eyebrow:"WEST NILE'S HOME OF SPORT",title:"Every game carries our story.",summary:"From community grounds to the world stage, follow the people, clubs and defining moments moving West Nile sport forward.",image:"/images/west-nile-hero.png",href:"/stories/onduparaka-season-drive"});
   const [externalNews, setExternalNews] = useState<FeedItem[]>([]);
   const [sourceHealth, setSourceHealth] = useState<{source:string;sport:string;status:string;items:number}[]>([]);
   const [wireLoading, setWireLoading] = useState(true);
@@ -235,6 +237,12 @@ export default function Home() {
       })
       .catch(() => {});
   }, []);
+  useEffect(()=>{
+    fetch("/api/content?kind=HOMEPAGE&slug=home-hero").then(response=>response.ok?response.json():null).then(data=>{
+      const entry=data?.entries?.[0];
+      if(entry)setHero({eyebrow:entry.eyebrow||"WEST NILE'S HOME OF SPORT",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(entry.image?.url||"/images/west-nile-hero.png",1800),href:entry.related?.[0]?.href||"/stories/onduparaka-season-drive"});
+    }).catch(()=>{});
+  },[]);
 
   useEffect(() => {
     const stream = new EventSource("/api/live");
@@ -264,6 +272,12 @@ export default function Home() {
         : matches.filter((m) => m.sport === activeSport),
     [activeSport, matches],
   );
+  const liveSportCounts = useMemo(() => externalNews.reduce<Record<string, number>>((counts, item) => {
+    const sport = item.sport.toLowerCase();
+    const key = sport.includes("formula") ? "motorsport" : sport.includes("uganda") ? "football" : sport;
+    counts[key] = (counts[key] || 0) + 1;
+    return counts;
+  }, {}), [externalNews]);
   const searchResults = useMemo(() => {
     const term = searchQuery.trim().toLowerCase();
     const index = [
@@ -415,6 +429,28 @@ export default function Home() {
         </nav>
       </header>
 
+      <section className="hero inner" data-reveal>
+        <Image src={hero.image} alt={hero.title} fill priority sizes="(max-width: 800px) 100vw, 1180px" />
+        <div className="hero-shade" />
+        <div className="hero-copy">
+          <span className="eyebrow"><span /> {hero.eyebrow}</span>
+          <h1>{hero.title}</h1>
+          <p>{hero.summary}</p>
+          <a href={hero.href}>Read the cover story <ArrowRight size={18} /></a>
+          <div className="story-info"><span>WEST NILE SPORTS DESK</span><span><Clock3 size={13} /> UPDATED BY THE NEWSROOM</span></div>
+        </div>
+        <a className="watch" href="#scores"><span><Play size={18} fill="currentColor" /></span>Open match centre</a>
+      </section>
+
+      <section className="ticker inner" aria-label="Regional newswire">
+        <span>NEWSWIRE</span>
+        <div>
+          <a href="/stories/calvary-big-league"><b>01</b> Calvary FC prepare for the Big League</a><i />
+          <a href="/stories/school-championships"><b>02</b> School championships return across the region</a><i />
+          <a href="/stories/transfer-centre"><b>03</b> Regional transfer centre is open</a>
+        </div>
+      </section>
+
       <section className="score-zone" id="scores">
         <div className="score-head inner">
           <div>
@@ -505,63 +541,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="hero inner" data-reveal>
-        <Image
-          src={stories[0].image}
-          alt="Football players competing under stadium lights"
-          fill
-          priority
-          sizes="(max-width: 800px) 100vw, 1180px"
-        />
-        <div className="hero-shade" />
-        <div className="hero-copy">
-          <span className="eyebrow">
-            <span /> COVER STORY
-          </span>
-          <h1>
-            West Nile
-            <br />
-            <em>moves forward.</em>
-          </h1>
-          <p>
-            Original reporting on the clubs, athletes and communities shaping
-            the next era of sport across the region.
-          </p>
-          <a href="/stories/west-nile-football-new-season">
-            Read the cover story <ArrowRight size={18} />
-          </a>
-          <div className="story-info">
-            <span>WEST NILE SPORTS DESK</span>
-            <span>
-              <Clock3 size={13} /> 8 MIN READ
-            </span>
-          </div>
-        </div>
-        <a className="watch" href="/watch/west-nile-football">
-          <span>
-            <Play size={18} fill="currentColor" />
-          </span>
-          Watch report
-        </a>
-      </section>
-
-      <section className="ticker inner">
-        <span>NEWSWIRE</span>
-        <div>
-          <a href="/stories/calvary-big-league">
-            <b>01</b> Calvary FC prepare for the Big League
-          </a>
-          <i />
-          <a href="/stories/school-championships">
-            <b>02</b> School championships return across the region
-          </a>
-          <i />
-          <a href="/stories/transfer-centre">
-            <b>03</b> Regional transfer centre is open
-          </a>
-        </div>
-      </section>
-
       <section className="latest inner" id="latest" data-reveal>
         <div className="section-title">
           <div>
@@ -576,7 +555,7 @@ export default function Home() {
           <a className="lead-story" href={`/stories/${stories[0].slug}`}>
             <div className="lead-image">
               <Image
-                src="/images/west-nile-hero.png"
+                src={stories[0].image}
                 alt=""
                 fill
                 sizes="700px"
@@ -631,23 +610,28 @@ export default function Home() {
             </a>
           </div>
           <div className="sport-grid">
-            {sports.map((s) => (
+            {sports.map((s, index) => {
+              const liveCount = liveSportCounts[s.name.toLowerCase()] || 0;
+              return (
               <a
                 href={`/sports/${s.name.toLowerCase()}`}
                 className="sport-tile"
                 key={s.name}
               >
                 <span className="sport-photo">
-                  <Image src={s.image} alt="" fill sizes="150px" />
+                  <Image src={s.image} alt={`${s.name} coverage`} fill sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw" />
+                  <b>0{index + 1}</b>
+                  <i><span /> {liveCount ? "Updating live" : "Coverage desk"}</i>
                 </span>
-                <div>
+                <div className="sport-copy">
+                  <span>West Nile Sports</span>
                   <h3>{s.name}</h3>
                   <p>{s.detail}</p>
-                  <small>{s.count}</small>
+                  <footer><small>{liveCount ? `${liveCount} current source updates` : s.count}</small><strong>Explore <ArrowRight /></strong></footer>
                 </div>
-                <ArrowRight />
               </a>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

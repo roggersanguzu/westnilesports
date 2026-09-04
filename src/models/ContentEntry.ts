@@ -2,7 +2,7 @@ import { Schema, model, models } from "mongoose";
 
 const LocalizedSchema = new Schema({ title: String, summary: String, content: [String] }, { _id: false });
 const ContentEntrySchema = new Schema({
-  kind: { type: String, enum: ["SECTION", "SPORT", "COMPETITION", "TEAM", "VENUE"], required: true, index: true },
+  kind: { type: String, enum: ["HOMEPAGE", "SECTION", "SPORT", "COMPETITION", "TEAM", "VENUE"], required: true, index: true },
   slug: { type: String, required: true },
   title: { type: String, required: true },
   eyebrow: String,

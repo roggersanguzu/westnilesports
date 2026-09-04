@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { readSession } from "@/lib/auth";
-import { Bookmark, Flame, Settings, Trophy } from "lucide-react";
+import { ArrowLeft, Bookmark, Flame, Settings, Trophy } from "lucide-react";
 export default async function Account() {
   const user = await readSession();
   return (
     <main className="member-page">
+      <Link className="member-back" href="/"><ArrowLeft /> Back to site</Link>
       <header>
         <Link href="/">
           <img src="/images/west-nile-sports-logo.png" alt="West Nile Sports" />

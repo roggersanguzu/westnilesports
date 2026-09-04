@@ -243,7 +243,7 @@ export default function PreferencesProvider({
 
   const controls = (
       <div
-        className={`preference-dock ${navTarget ? "in-nav" : "floating"}`}
+        className="preference-dock in-nav"
         aria-label="Display preferences"
       >
         <button
@@ -273,7 +273,7 @@ export default function PreferencesProvider({
   return (
     <>
       {children}
-      {navTarget ? createPortal(controls, navTarget) : controls}
+      {navTarget ? createPortal(controls, navTarget) : null}
     </>
   );
 }
