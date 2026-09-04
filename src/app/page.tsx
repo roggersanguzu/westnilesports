@@ -175,6 +175,8 @@ export default function Home() {
   const [matches, setMatches] = useState(initialMatches);
   const [stories, setStories] = useState(initialStories);
   const [externalNews, setExternalNews] = useState<{source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string}[]>([]);
+  const [sourceHealth, setSourceHealth] = useState<{source:string;sport:string;status:string;items:number}[]>([]);
+  const [wireLoading, setWireLoading] = useState(true);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -238,7 +240,14 @@ export default function Home() {
     return () => stream.close();
   }, []);
   useEffect(() => {
-    fetch("/api/external-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items); }).catch(() => {});
+    const refresh = () => fetch("/api/external-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items); if(data?.health)setSourceHealth(data.health); }).catch(() => {}).finally(()=>setWireLoading(false));
+    refresh();
+    const timer=window.setInterval(refresh,15*60*1000);
+    return()=>window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    const leagueKeys=["premier","laliga","bundesliga","seriea","ligue1","champions"];
+    const refresh=async()=>{const responses=await Promise.allSettled(leagueKeys.flatMap(league=>["fixtures","results"].map(view=>fetch(`/api/football?view=${view}&league=${league}`).then(response=>response.json()))));const globalMatches=responses.flatMap(result=>result.status==="fulfilled"?(result.value.matches||[]):[]).map((item:{id:string;league:string;home:string;away:string;homeScore:string|null;awayScore:string|null;startsAt:string;venue?:string;status:string;source:string}):MatchItem=>({id:`global-${item.id}`,sport:"Football",league:item.league,state:item.status,clock:new Date(item.startsAt).toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}),home:item.home,away:item.away,a:item.home.slice(0,2).toUpperCase(),b:item.away.slice(0,2).toUpperCase(),sa:item.homeScore??"",sb:item.awayScore??"",source:item.source}));setMatches(current=>{const local=current.filter(item=>!item.id.startsWith("global-"));return[...local,...globalMatches.filter((item,index,array)=>array.findIndex(other=>other.id===item.id)===index).slice(0,36)]});};refresh();const timer=window.setInterval(refresh,5*60*1000);return()=>window.clearInterval(timer);
   }, []);
 
   const visible = useMemo(
@@ -865,7 +874,7 @@ export default function Home() {
         </div>
       </section>
 
-      {externalNews.length > 0 && <section className="external-desk inner" data-reveal><header><span>INTERNATIONAL NEWSWIRE</span><h2>Latest from the global game</h2><p>Unmodified syndicated headlines and excerpts provided by ESPN. Open each report on ESPN to read the full story.</p></header><div>{externalNews.slice(0,6).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url}><span>{item.sport} · {item.source}</span><h3>{item.title}</h3><p>{item.excerpt}</p><small>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"} <ArrowRight/></small></a>)}</div></section>}
+      <section className="external-desk inner" data-reveal><header><span>INTERNATIONAL NEWSWIRE</span><h2>Latest from the global game</h2><p>Current syndicated headlines from recognised publishers, preserved with attribution and direct source links.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking international desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url}><span>{item.sport} · {item.source}</span><h3>{item.title}</h3><p>{item.excerpt}</p><small>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"} <ArrowRight/></small></a>)}</div>:<div className="wire-loading"><Radio/>Sources are temporarily unavailable. Automatic retry is active.</div>}</section>
 
       <section className="newsletter inner" id="newsletter" data-reveal>
         <div>
