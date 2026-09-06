@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: "West Nile Sports",
     title: "West Nile Sports | Official regional sports coverage",
     description:
-      "Independent reporting, live scores and analysis from West Nile and the global game.",
+      "Independent reporting, fixtures, results and analysis for West Nile leagues, district football and Uganda sport.",
     images: [
       {
         url: "/images/west-nile-hero.png",

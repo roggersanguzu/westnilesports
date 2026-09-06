@@ -27,9 +27,10 @@ import {
   Zap,
 } from "lucide-react";
 
-type MatchItem = { id:string;sport:string;league:string;state:string;clock:string;home:string;away:string;a:string;b:string;sa:string;sb:string;source:string };
+type MatchItem = { id:string;sport:string;league:string;state:string;clock:string;home:string;away:string;a:string;b:string;sa:string;sb:string;source:string;href?:string };
 type FeedItem = { source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
 type HeroContent = { eyebrow:string;title:string;summary:string;image:string;href:string };
+type StandingItem = { position:string;team:string;played:string;difference:string;points:string };
 const initialMatches: MatchItem[] = [];
 
 const readableFeedText = (value: string) => value
@@ -95,15 +96,15 @@ const initialStories = [
     image: "/images/volleyball-report.jpg",
   },
   {
-    slug: "international-weekend-guide",
-    category: "World sport",
-    title: "Your complete guide to the international sporting weekend",
+    slug: "district-football-pyramid",
+    category: "League guide",
+    title: "How West Nile's district football pyramid works",
     summary:
-      "Key fixtures, broadcast times and the stories that matter from football, rugby, basketball and motorsport.",
+      "A practical guide to the Big League, Regional League, Fourth Division and the district fifth divisions that connect local clubs.",
     time: "Editorial preview",
     read: "Newsroom brief",
-    art: "world",
-    image: "/images/football-report.jpg",
+    art: "football",
+    image: "/images/community-sport.jpg",
   },
 ];
 
@@ -122,7 +123,7 @@ const sports = [
   },
   {
     name: "Basketball",
-    detail: "Clubs, schools and NBA",
+    detail: "Community courts and Uganda leagues",
     image: "/images/basketball-report.jpg",
     count: "Live coverage desk",
   },
@@ -134,7 +135,7 @@ const sports = [
   },
   {
     name: "Rugby",
-    detail: "Uganda and world rugby",
+    detail: "West Nile clubs and Uganda rugby",
     image: "/images/rugby-west-nile-editorial.jpg",
     count: "Live coverage desk",
   },
@@ -152,7 +153,7 @@ const sports = [
   },
   {
     name: "Motorsport",
-    detail: "Rally and Formula 1",
+    detail: "Ugandan rally and northern crews",
     image: "/images/motorsport-report.jpg",
     count: "Live coverage desk",
   },
@@ -182,7 +183,8 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
   const [stories, setStories] = useState(initialStories);
-  const [hero, setHero] = useState<HeroContent>({eyebrow:"WEST NILE'S HOME OF SPORT",title:"Every game carries our story.",summary:"From community grounds to the world stage, follow the people, clubs and defining moments moving West Nile sport forward.",image:"/images/west-nile-hero.png",href:"/stories/onduparaka-season-drive"});
+  const [hero, setHero] = useState<HeroContent>({eyebrow:"BUILT FOR LOCAL SUPPORTERS",title:"Our leagues. Our districts. Our story.",summary:"From the Big League to district fifth divisions, follow the clubs, players and communities building football across West Nile.",image:"/images/west-nile-hero.png",href:"/competitions"});
+  const [homeStandings, setHomeStandings] = useState<StandingItem[]>([]);
   const [externalNews, setExternalNews] = useState<FeedItem[]>([]);
   const [sourceHealth, setSourceHealth] = useState<{source:string;sport:string;status:string;items:number}[]>([]);
   const [wireLoading, setWireLoading] = useState(true);
@@ -240,7 +242,7 @@ export default function Home() {
   useEffect(()=>{
     fetch("/api/content?kind=HOMEPAGE&slug=home-hero").then(response=>response.ok?response.json():null).then(data=>{
       const entry=data?.entries?.[0];
-      if(entry)setHero({eyebrow:entry.eyebrow||"WEST NILE'S HOME OF SPORT",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(entry.image?.url||"/images/west-nile-hero.png",1800),href:entry.related?.[0]?.href||"/stories/onduparaka-season-drive"});
+      if(entry)setHero({eyebrow:entry.eyebrow||"BUILT FOR LOCAL SUPPORTERS",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(entry.image?.url||"/images/west-nile-hero.png",1800),href:entry.related?.[0]?.href||"/competitions"});
     }).catch(()=>{});
   },[]);
 
@@ -255,14 +257,28 @@ export default function Home() {
     return () => stream.close();
   }, []);
   useEffect(() => {
-    const refresh = () => fetch("/api/external-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items.map((item:FeedItem)=>({...item,title:readableFeedText(item.title),excerpt:readableFeedText(item.excerpt)}))); if(data?.health)setSourceHealth(data.health); }).catch(() => {}).finally(()=>setWireLoading(false));
+    const refresh = () => fetch("/api/local-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items.map((item:FeedItem)=>({...item,title:readableFeedText(item.title),excerpt:readableFeedText(item.excerpt)}))); if(data?.health)setSourceHealth(data.health); }).catch(() => {}).finally(()=>setWireLoading(false));
     refresh();
     const timer=window.setInterval(refresh,15*60*1000);
     return()=>window.clearInterval(timer);
   }, []);
   useEffect(() => {
-    const leagueKeys=["premier","laliga","bundesliga","seriea","ligue1","champions"];
-    const refresh=async()=>{const responses=await Promise.allSettled(leagueKeys.flatMap(league=>["fixtures","results"].map(view=>fetch(`/api/football?view=${view}&league=${league}`).then(response=>response.json()))));const globalMatches=responses.flatMap(result=>result.status==="fulfilled"?(result.value.matches||[]):[]).map((item:{id:string;league:string;home:string;away:string;homeScore:string|null;awayScore:string|null;startsAt:string;venue?:string;status:string;source:string}):MatchItem=>({id:`global-${item.id}`,sport:"Football",league:item.league,state:item.status,clock:new Date(item.startsAt).toLocaleString(undefined,{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}),home:item.home,away:item.away,a:item.home.slice(0,2).toUpperCase(),b:item.away.slice(0,2).toUpperCase(),sa:item.homeScore??"",sb:item.awayScore??"",source:item.source}));setMatches(current=>{const local=current.filter(item=>!item.id.startsWith("global-"));return[...local,...globalMatches.filter((item,index,array)=>array.findIndex(other=>other.id===item.id)===index).slice(0,36)]});};refresh();const timer=window.setInterval(refresh,5*60*1000);return()=>window.clearInterval(timer);
+    const leagueKeys=["uganda-premier-league","big-league","west-nile-regional","west-nile-fourth","arua-fifth","maracha-fifth"];
+    const refresh=async()=>{
+      const [matchResponses, tableResponse]=await Promise.all([
+        Promise.allSettled(leagueKeys.flatMap(league=>["fixtures","results"].map(view=>fetch(`/api/local-football?view=${view}&league=${league}`).then(response=>response.json())))),
+        fetch("/api/local-football?view=standings&league=big-league").then(response=>response.json()).catch(()=>null),
+      ]);
+      const localSourceMatches=matchResponses.flatMap(result=>result.status==="fulfilled"?(result.value.matches||[]):[]).map((item:{id:string;league:string;home:string;away:string;score:string|null;date:string;status:string;sourceUrl:string}):MatchItem=>{
+        const scores=item.score?.split(/\s*-\s*/)||[];
+        return{id:`uganda-${item.id}`,sport:"Football",league:item.league,state:item.status,clock:item.date||"Published competition record",home:item.home,away:item.away,a:item.home.slice(0,2).toUpperCase(),b:item.away.slice(0,2).toUpperCase(),sa:scores[0]||"",sb:scores[1]||"",source:"Uganda Football",href:item.sourceUrl};
+      });
+      setMatches(current=>{const newsroom=current.filter(item=>!item.id.startsWith("uganda-"));return[...newsroom,...localSourceMatches.filter((item,index,array)=>array.findIndex(other=>other.id===item.id)===index).slice(0,36)]});
+      if(tableResponse?.rows)setHomeStandings(tableResponse.rows.slice(0,5));
+    };
+    refresh();
+    const timer=window.setInterval(refresh,15*60*1000);
+    return()=>window.clearInterval(timer);
   }, []);
 
   const visible = useMemo(
@@ -283,7 +299,7 @@ export default function Home() {
     const index = [
       ...stories.map((story) => ({ title: story.title, meta: story.category, href: `/stories/${story.slug}`, image: story.image })),
       ...sports.map((sport) => ({ title: sport.name, meta: sport.detail, href: `/sports/${sport.name.toLowerCase()}`, image: sport.image })),
-      ...matches.map((match) => ({ title: `${match.home} v ${match.away}`, meta: `${match.league} · ${match.state}`, href: `/matches/${match.id}`, image: "/images/football-report.jpg" })),
+      ...matches.map((match) => ({ title: `${match.home} v ${match.away}`, meta: `${match.league} · ${match.state}`, href: match.href || `/matches/${match.id}`, image: "/images/football-report.jpg" })),
     ];
     if (!term) return index.slice(0, 6);
     return index.filter((item) => `${item.title} ${item.meta}`.toLowerCase().includes(term)).slice(0, 8);
@@ -362,18 +378,19 @@ export default function Home() {
                 <a href="/grassroots">Schools and grassroots</a>
               </div>
             </div>
-            <div className={`nav-item international-nav ${openNav === "international" ? "expanded" : ""}`}>
-              <a href="/international">
-                International <ChevronDown />
+            <div className={`nav-item leagues-nav ${openNav === "leagues" ? "expanded" : ""}`}>
+              <a href="/competitions">
+                Leagues <ChevronDown />
               </a>
-              <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "international" ? "" : "international")} aria-label="Toggle international links" aria-expanded={openNav === "international"}><ChevronDown /></button>
+              <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "leagues" ? "" : "leagues")} aria-label="Toggle local league links" aria-expanded={openNav === "leagues"}><ChevronDown /></button>
               <div className="mega">
-                <b>World sport</b>
-                <a href="/competitions/premier-league">Premier League</a>
-                <a href="/competitions/champions-league">Champions League</a>
-                <a href="/competitions/afcon">AFCON</a>
-                <a href="/competitions/nba">NBA</a>
-                <a href="/sports/motorsport">Motorsport</a>
+                <b>West Nile pyramid</b>
+                <a href="/competitions?league=uganda-premier-league">Uganda Premier League</a>
+                <a href="/competitions?league=big-league">FUFA Big League</a>
+                <a href="/competitions?league=west-nile-regional">Regional League</a>
+                <a href="/competitions?league=west-nile-fourth">Fourth Division</a>
+                <a href="/competitions?league=arua-fifth">District Fifth Divisions</a>
+                <a href="/competitions">All local competitions</a>
               </div>
             </div>
             <div className={`nav-item ${openNav === "scores" ? "expanded" : ""}`}>
@@ -436,7 +453,7 @@ export default function Home() {
           <span className="eyebrow"><span /> {hero.eyebrow}</span>
           <h1>{hero.title}</h1>
           <p>{hero.summary}</p>
-          <a href={hero.href}>Read the cover story <ArrowRight size={18} /></a>
+          <a href={hero.href}>Open local coverage <ArrowRight size={18} /></a>
           <div className="story-info"><span>WEST NILE SPORTS DESK</span><span><Clock3 size={13} /> UPDATED BY THE NEWSROOM</span></div>
         </div>
         <a className="watch" href="#scores"><span><Play size={18} fill="currentColor" /></span>Open match centre</a>
@@ -455,7 +472,7 @@ export default function Home() {
         <div className="score-head inner">
           <div>
             <span className="pulse" /> Match centre{" "}
-            <small>Verified local reports and trusted global feeds</small>
+            <small>Published Uganda records and verified newsroom reports</small>
           </div>
           <button onClick={() => setHideScores(!hideScores)}>
             <Eye size={15} />
@@ -504,7 +521,7 @@ export default function Home() {
             style={{ transform: `translateX(-${scoreIndex * 292}px)` }}
           >
             {visible.map((s, i) => (
-              <a className="score-card" href={`/matches/${s.id}`} key={s.id}>
+              <a className="score-card" href={s.href||`/matches/${s.id}`} target={s.href?"_blank":undefined} rel={s.href?"noreferrer":undefined} key={s.id}>
                 <div className="score-meta">
                   <span>{s.league}</span>
                   <b className={s.state === "LIVE" ? "live" : ""}>
@@ -680,7 +697,7 @@ export default function Home() {
           <div className="table-card">
             <header>
               <b>FUFA Big League</b>
-              <span>Editorial tracker</span>
+              <span>Published competition table</span>
             </header>
             <div className="table-head">
               <span>POS</span>
@@ -689,28 +706,23 @@ export default function Home() {
               <span>GD</span>
               <span>PTS</span>
             </div>
-            {[
-              ["1", "Onduparaka FC", "4", "+6", "10"],
-              ["2", "Paidha Black Angels", "4", "+4", "9"],
-              ["3", "Nebbi Central", "4", "+2", "7"],
-              ["4", "Calvary FC", "4", "+1", "7"],
-              ["5", "Koboko Rising Stars", "4", "0", "6"],
-            ].map((r, i) => (
+            {homeStandings.map((r, i) => (
               <a
-                href={`/teams/${r[1].toLowerCase().replaceAll(" ", "-")}`}
+                href="/competitions?league=big-league"
                 className="table-row"
-                key={r[1]}
+                key={r.team}
               >
-                <span className={i < 2 ? "up" : ""}>{r[0]}</span>
+                <span className={i < 2 ? "up" : ""}>{r.position}</span>
                 <span>
-                  <i className={`team-logo t${i}`}>{r[1].slice(0, 2)}</i>
-                  {r[1]}
+                  <i className={`team-logo t${i}`}>{r.team.slice(0, 2)}</i>
+                  {r.team}
                 </span>
-                <span>{r[2]}</span>
-                <span>{r[3]}</span>
-                <strong>{r[4]}</strong>
+                <span>{r.played}</span>
+                <span>{r.difference}</span>
+                <strong>{r.points}</strong>
               </a>
             ))}
+            {!homeStandings.length && <a className="table-row" href="/competitions?league=big-league"><span>•</span><span>Checking the published Big League table</span><span /><span /><strong>Open</strong></a>}
           </div>
         </div>
       </section>
@@ -827,45 +839,45 @@ export default function Home() {
 
       <section className="source-strip" data-reveal>
         <div className="inner">
-          <span>GLOBAL COVERAGE REFERENCES</span>
+          <span>UGANDA COVERAGE SOURCES</span>
           <p>
-            International fixtures and reporting are checked against established
-            sports publishers. Rights remain with each publisher.
+            Local competition records are checked against FUFA, Uganda Football
+            and official club channels. Rights remain with each publisher.
           </p>
           <div>
             <a
-              href="https://www.espn.com/soccer/scoreboard"
+              href="https://www.fufa.co.ug/"
               target="_blank"
               rel="noreferrer"
             >
-              ESPN <ArrowRight />
+              FUFA <ArrowRight />
             </a>
             <a
-              href="https://www.skysports.com/football-scores-fixtures"
+              href="https://www.ugandafootball.com/directory.php"
               target="_blank"
               rel="noreferrer"
             >
-              SKY SPORTS <ArrowRight />
+              UGANDA FOOTBALL <ArrowRight />
             </a>
             <a
-              href="https://www.flashscore.com/"
+              href="https://www.flashscore.com/football/uganda/premier-league/"
               target="_blank"
               rel="noreferrer"
             >
-              FLASHSCORE <ArrowRight />
+              FLASHSCORE UGANDA <ArrowRight />
             </a>
             <a
-              href="https://www.sofascore.com/"
+              href="https://www.kccafc.co.ug/news"
               target="_blank"
               rel="noreferrer"
             >
-              SOFASCORE <ArrowRight />
+              KCCA FC <ArrowRight />
             </a>
           </div>
         </div>
       </section>
 
-      <section className="external-desk inner" data-reveal><header><span>INTERNATIONAL NEWSWIRE</span><h2>Latest from the global game</h2><p>Current syndicated headlines from recognised publishers, preserved with attribution and direct source links.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking international desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url} aria-label={`Read ${item.title} at ${item.source}`}><div className="wire-source"><i aria-hidden="true">{item.source.split(/\s+/).map(word=>word[0]).join("").slice(0,3)}</i><span>{item.sport}<b>{item.source}</b></span></div><h3>{item.title}</h3>{item.excerpt&&<p>{item.excerpt}</p>}<small><time dateTime={item.publishedAt}>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"}</time><em>Open original <ArrowRight/></em></small></a>)}</div>:<div className="wire-loading"><Radio/>Sources are temporarily unavailable. Automatic retry is active.</div>}</section>
+      <section className="external-desk inner" data-reveal><header><span>UGANDA FOOTBALL NEWSWIRE</span><h2>Latest from the national game</h2><p>Current official and attributed Ugandan football headlines, with direct links to the original publisher.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking Ugandan football desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url} aria-label={`Read ${item.title} at ${item.source}`}><div className="wire-source"><i aria-hidden="true">{item.source.split(/\s+/).map(word=>word[0]).join("").slice(0,3)}</i><span>{item.sport}<b>{item.source}</b></span></div><h3>{item.title}</h3>{item.excerpt&&<p>{item.excerpt}</p>}<small><time dateTime={item.publishedAt}>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"}</time><em>Open original <ArrowRight/></em></small></a>)}</div>:<div className="wire-loading"><Radio/>Local sources are temporarily unavailable. Automatic retry is active.</div>}</section>
 
       <section className="newsletter inner" id="newsletter" data-reveal>
         <div>
@@ -910,8 +922,8 @@ export default function Home() {
               <Mark />
             </a>
             <p>
-              Independent sports reporting for West Nile, Uganda and the global
-              game.
+              Independent reporting for the leagues, clubs and athletes that
+              shape sport across West Nile.
             </p>
             <div className="socials">
               <a
