@@ -15,6 +15,6 @@ export async function GET(request: NextRequest) {
   catch { return NextResponse.json({entries:[],mode:"editorial-fallback"}); }
 }
 export async function POST(request: NextRequest) {
-  const user=await requireRoles(["SUPER_ADMIN","ADMIN"]); if(!user) return NextResponse.json({error:"Forbidden"},{status:403});
+  const user=await requireRoles(["SUPER_ADMIN","ADMIN","CONTRIBUTOR"]); if(!user) return NextResponse.json({error:"Forbidden"},{status:403});
   const input=schema.parse(await request.json()); await connectMongo(); const entry=await ContentEntry.findOneAndUpdate({kind:input.kind,slug:input.slug},{...input,updatedBy:user.sub,...(input.status==="PUBLISHED"?{publishedAt:new Date()}: {})},{upsert:true,new:true,runValidators:true}); return NextResponse.json({entry},{status:201});
 }

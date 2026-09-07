@@ -41,4 +41,12 @@ export const monitoredSources = [
     url: "https://www.flashscore.com/football/uganda/premier-league/",
     authority: "data",
   },
+  { id: "uganda-rugby", name: "Uganda Rugby Union", region: "Uganda", url: "https://ugandarugbyunion.com/", authority: "official" },
+  { id: "uganda-volleyball", name: "Uganda Volleyball Federation", region: "Uganda", url: "https://ugvolley.com/", authority: "official" },
+  { id: "uganda-athletics", name: "Uganda Athletics", region: "Uganda", url: "https://ugandaathletics.org/results/", authority: "official" },
+  { id: "uganda-basketball", name: "FUBA", region: "Uganda", url: "https://fuba.basketball/", authority: "official" },
+  { id: "uganda-netball", name: "Netball Uganda", region: "Uganda", url: "https://netballuganda.co.ug/", authority: "official" },
+  { id: "uganda-schools", name: "USSSA", region: "Uganda", url: "https://usssaonline.com/", authority: "official" },
+  { id: "uganda-tennis", name: "Uganda Tennis Association", region: "Uganda", url: "https://www.tennisuganda.org/", authority: "official" },
+  { id: "uganda-hockey", name: "Uganda Hockey Association", region: "Uganda", url: "https://nocuganda.org/federations/", authority: "official" },
 ] as const;

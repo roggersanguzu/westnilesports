@@ -49,7 +49,7 @@ const initialStories = [
     time: "Editorial preview",
     read: "Newsroom brief",
     art: "football",
-    image: "/images/west-nile-multisport-editorial.png",
+    image: "/images/football-report.jpg",
   },
   {
     slug: "arua-volleyball-finals",
@@ -71,7 +71,7 @@ const initialStories = [
     time: "Editorial preview",
     read: "Newsroom brief",
     art: "athletics",
-    image: "/images/west-nile-hero.png",
+    image: "/images/athletics-report.jpg",
   },
   {
     slug: "basketball-arua-falcons",
@@ -146,6 +146,18 @@ const sports = [
     count: "Live coverage desk",
   },
   {
+    name: "Hockey",
+    detail: "Uganda league and schools development",
+    image: "/images/uganda-hockey-editorial.png",
+    count: "Uganda coverage desk",
+  },
+  {
+    name: "Tennis",
+    detail: "Junior pathways and community courts",
+    image: "/images/uganda-tennis-editorial.png",
+    count: "Uganda coverage desk",
+  },
+  {
     name: "Boxing",
     detail: "Local fighters and results",
     image: "/images/boxing-report.jpg",
@@ -183,7 +195,7 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
   const [stories, setStories] = useState(initialStories);
-  const [hero, setHero] = useState<HeroContent>({eyebrow:"BUILT FOR LOCAL SUPPORTERS",title:"Our leagues. Our districts. Our story.",summary:"From the Big League to district fifth divisions, follow the clubs, players and communities building football across West Nile.",image:"/images/west-nile-hero.png",href:"/competitions"});
+  const [hero, setHero] = useState<HeroContent>({eyebrow:"THE HOME OF WEST NILE SPORT",title:"Where our game belongs.",summary:"Follow the clubs, athletes and communities carrying West Nile from district grounds into Uganda's national competitions.",image:"/images/west-nile-football-hero-v2.png",href:"/competitions"});
   const [homeStandings, setHomeStandings] = useState<StandingItem[]>([]);
   const [externalNews, setExternalNews] = useState<FeedItem[]>([]);
   const [sourceHealth, setSourceHealth] = useState<{source:string;sport:string;status:string;items:number}[]>([]);
@@ -242,7 +254,7 @@ export default function Home() {
   useEffect(()=>{
     fetch("/api/content?kind=HOMEPAGE&slug=home-hero").then(response=>response.ok?response.json():null).then(data=>{
       const entry=data?.entries?.[0];
-      if(entry)setHero({eyebrow:entry.eyebrow||"BUILT FOR LOCAL SUPPORTERS",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(entry.image?.url||"/images/west-nile-hero.png",1800),href:entry.related?.[0]?.href||"/competitions"});
+      if(entry)setHero({eyebrow:entry.eyebrow||"THE HOME OF WEST NILE SPORT",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(entry.image?.url||"/images/west-nile-football-hero-v2.png",1800),href:entry.related?.[0]?.href||"/competitions"});
     }).catch(()=>{});
   },[]);
 
@@ -251,7 +263,11 @@ export default function Home() {
     stream.addEventListener("matches", (event) => {
       try {
         const incoming = JSON.parse((event as MessageEvent).data);
-        if (Array.isArray(incoming) && incoming.length) setMatches(incoming);
+        if (Array.isArray(incoming)) setMatches((current) => {
+          const published = current.filter((item) => item.id.startsWith("uganda-"));
+          const localDatabase = incoming.filter((item: MatchItem) => /Uganda|FUFA|West Nile|Arua|Koboko|Nebbi|Moyo|Yumbe|Adjumani|Maracha|Pakwach|Terego|District|Schools/i.test(`${item.league} ${item.source}`));
+          return [...localDatabase, ...published].filter((item,index,array)=>array.findIndex(other=>other.id===item.id)===index);
+        });
       } catch {}
     });
     return () => stream.close();
@@ -269,9 +285,10 @@ export default function Home() {
         Promise.allSettled(leagueKeys.flatMap(league=>["fixtures","results"].map(view=>fetch(`/api/local-football?view=${view}&league=${league}`).then(response=>response.json())))),
         fetch("/api/local-football?view=standings&league=big-league").then(response=>response.json()).catch(()=>null),
       ]);
-      const localSourceMatches=matchResponses.flatMap(result=>result.status==="fulfilled"?(result.value.matches||[]):[]).map((item:{id:string;league:string;home:string;away:string;score:string|null;date:string;status:string;sourceUrl:string}):MatchItem=>{
+      const localSourceMatches=matchResponses.flatMap(result=>result.status==="fulfilled"?(result.value.matches||[]):[]).map((item:{id:string;league:string;home:string;away:string;score:string|null;date:string;clock?:string;status:string;sourceUrl:string}):MatchItem=>{
         const scores=item.score?.split(/\s*-\s*/)||[];
-        return{id:`uganda-${item.id}`,sport:"Football",league:item.league,state:item.status,clock:item.date||"Published competition record",home:item.home,away:item.away,a:item.home.slice(0,2).toUpperCase(),b:item.away.slice(0,2).toUpperCase(),sa:scores[0]||"",sb:scores[1]||"",source:"Uganda Football",href:item.sourceUrl};
+        const leagueId:Record<string,string>={"Uganda Premier League":"uganda-premier-league","FUFA Big League":"big-league","West Nile Regional League":"west-nile-regional","West Nile Fourth Division":"west-nile-fourth","Arua City Fifth Division":"arua-fifth","Maracha Fifth Division":"maracha-fifth"};
+        return{id:`uganda-${item.id}`,sport:"Football",league:item.league,state:item.status,clock:[item.date,item.clock].filter(Boolean).join(" · ")||"Published competition record",home:item.home,away:item.away,a:item.home.slice(0,2).toUpperCase(),b:item.away.slice(0,2).toUpperCase(),sa:scores[0]||"",sb:scores[1]||"",source:"Uganda Football",href:`/scores?league=${leagueId[item.league]||"big-league"}`};
       });
       setMatches(current=>{const newsroom=current.filter(item=>!item.id.startsWith("uganda-"));return[...newsroom,...localSourceMatches.filter((item,index,array)=>array.findIndex(other=>other.id===item.id)===index).slice(0,36)]});
       if(tableResponse?.rows)setHomeStandings(tableResponse.rows.slice(0,5));
@@ -299,6 +316,7 @@ export default function Home() {
     const index = [
       ...stories.map((story) => ({ title: story.title, meta: story.category, href: `/stories/${story.slug}`, image: story.image })),
       ...sports.map((sport) => ({ title: sport.name, meta: sport.detail, href: `/sports/${sport.name.toLowerCase()}`, image: sport.image })),
+      { title: "Uganda club directory", meta: "Clubs, districts, competitions and squads", href: "/clubs", image: "/images/football-report.jpg" },
       ...matches.map((match) => ({ title: `${match.home} v ${match.away}`, meta: `${match.league} · ${match.state}`, href: match.href || `/matches/${match.id}`, image: "/images/football-report.jpg" })),
     ];
     if (!term) return index.slice(0, 6);
@@ -375,6 +393,8 @@ export default function Home() {
                 <a href="/sports/volleyball">Volleyball</a>
                 <a href="/sports/basketball">Basketball</a>
                 <a href="/sports/athletics">Athletics</a>
+                <a href="/sports/hockey">Hockey</a>
+                <a href="/sports/tennis">Tennis</a>
                 <a href="/grassroots">Schools and grassroots</a>
               </div>
             </div>
@@ -390,6 +410,7 @@ export default function Home() {
                 <a href="/competitions?league=west-nile-regional">Regional League</a>
                 <a href="/competitions?league=west-nile-fourth">Fourth Division</a>
                 <a href="/competitions?league=arua-fifth">District Fifth Divisions</a>
+                <a href="/clubs">Uganda club directory</a>
                 <a href="/competitions">All local competitions</a>
               </div>
             </div>
@@ -455,6 +476,7 @@ export default function Home() {
           <p>{hero.summary}</p>
           <a href={hero.href}>Open local coverage <ArrowRight size={18} /></a>
           <div className="story-info"><span>WEST NILE SPORTS DESK</span><span><Clock3 size={13} /> UPDATED BY THE NEWSROOM</span></div>
+          <div className="hero-local-index"><span><b>12+</b> districts and Arua City</span><span><b>5</b> football levels</span><span><b>10</b> local sport desks</span></div>
         </div>
         <a className="watch" href="#scores"><span><Play size={18} fill="currentColor" /></span>Open match centre</a>
       </section>
@@ -521,7 +543,7 @@ export default function Home() {
             style={{ transform: `translateX(-${scoreIndex * 292}px)` }}
           >
             {visible.map((s, i) => (
-              <a className="score-card" href={s.href||`/matches/${s.id}`} target={s.href?"_blank":undefined} rel={s.href?"noreferrer":undefined} key={s.id}>
+              <a className="score-card" href={s.href||`/matches/${s.id}`} key={s.id}>
                 <div className="score-meta">
                   <span>{s.league}</span>
                   <b className={s.state === "LIVE" ? "live" : ""}>

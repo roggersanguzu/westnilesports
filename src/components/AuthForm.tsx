@@ -35,7 +35,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       CONTRIBUTOR: "/contributor",
       FAN: "/account",
     };
-    router.push(next || dashboards[body.user.role] || "/account");
+    const dashboard = dashboards[body.user.role] || "/account";
+    router.push(body.user.mustChangePassword && body.user.role !== "FAN" ? `${dashboard}?view=security&temporary=1` : next || dashboard);
     router.refresh();
   }
   return (

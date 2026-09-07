@@ -1,36 +1,21 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Activity, ArrowRight, FileText, Radio, ShieldCheck } from "lucide-react";
 import DashboardShell from "@/components/DashboardShell";
-export default function Admin() {
-  return (
-    <DashboardShell title="Newsroom dashboard" role="ADMIN">
-      <div className="dash-cards">
-        <article>
-          <span>Published</span>
-          <b>0</b>
-          <small>Approved stories</small>
-        </article>
-        <article>
-          <span>In review</span>
-          <b>0</b>
-          <small>Contributor submissions</small>
-        </article>
-        <article>
-          <span>Live matches</span>
-          <b>0</b>
-          <small>Active now</small>
-        </article>
-        <article>
-          <span>Reach</span>
-          <b>0</b>
-          <small>Readers today</small>
-        </article>
-      </div>
-      <div className="dash-panel">
-        <h2>Editorial queue</h2>
-        <p>
-          New contributor submissions and imported source items will appear here
-          for review.
-        </p>
-      </div>
-    </DashboardShell>
-  );
+import DashboardLiveCentre from "@/components/DashboardLiveCentre";
+import DashboardSecurity from "@/components/DashboardSecurity";
+import ContentManager from "@/components/ContentManager";
+import { requireRoles } from "@/lib/permissions";
+
+const titles:Record<string,string>={overview:"Newsroom dashboard",content:"Live content studio",live:"Live match operations",analytics:"Newsroom analytics",security:"Security centre"};
+export default async function Admin({searchParams}:{searchParams:Promise<{view?:string;temporary?:string}>}) {
+  if (!(await requireRoles(["SUPER_ADMIN", "ADMIN"]))) redirect("/login");
+  const query=await searchParams;const view=Object.hasOwn(titles,query.view||"")?query.view!:"overview";
+  return <DashboardShell title={titles[view]} role="ADMIN" activeView={view}>
+    {view==="content"?<div className="dash-panel content-workspace"><h2>Update public content</h2><p>Publish verified homepage, sport, competition, team and venue information.</p><ContentManager/></div>:
+    view==="live"?<DashboardLiveCentre/>:
+    view==="security"?<DashboardSecurity temporary={query.temporary==="1"}/>:
+    view==="analytics"?<div className="dash-panel"><h2>Newsroom analytics</h2><p>Published story and review metrics will appear here from verified database activity.</p></div>:
+    <><div className="dash-cards"><article><FileText/><span>Publishing access</span><b>Live</b><small>Structured content studio</small></article><article><Radio/><span>Competition desk</span><b>UG</b><small>Uganda-first records</small></article><article><Activity/><span>Source monitor</span><b>11</b><small>Official and attributed desks</small></article><article><ShieldCheck/><span>Role protection</span><b>Admin</b><small>Verified write access</small></article></div><div className="dashboard-launchpad"><Link href="/admin?view=content"><FileText/><span><b>Open publishing studio</b><small>Update the hero, sports, teams and competitions.</small></span><ArrowRight/></Link><Link href="/admin?view=live"><Radio/><span><b>Monitor Uganda fixtures</b><small>Review published results, tables and source status.</small></span><ArrowRight/></Link><Link href="/admin?view=analytics"><Activity/><span><b>Newsroom analytics</b><small>Inspect verified publishing activity.</small></span><ArrowRight/></Link><Link href="/admin?view=security"><ShieldCheck/><span><b>Secure this account</b><small>Change credentials and review access posture.</small></span><ArrowRight/></Link></div><div className="dash-panel status-panel"><h2>Editorial workspace</h2><p>Every dashboard tool remains inside this protected admin workspace. Use the publication link only when you are ready to inspect the public site.</p></div></>}
+  </DashboardShell>;
 }

@@ -13,6 +13,10 @@ export async function GET(request: Request) {
           await connectMongo();
           const matches = await Match.find({
             startsAt: { $gte: new Date(Date.now() - 12 * 60 * 60 * 1000) },
+            $or: [
+              { competition: /Uganda|FUFA|West Nile|Arua|Koboko|Nebbi|Moyo|Yumbe|Adjumani|Maracha|Pakwach|Terego|District|Schools/i },
+              { "source.name": /FUFA|Uganda Football|KCCA|West Nile Sports|Newsroom/i },
+            ],
           })
             .sort({ status: 1, startsAt: 1 })
             .limit(12)

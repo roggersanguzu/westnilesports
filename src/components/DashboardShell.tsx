@@ -11,12 +11,16 @@ import {
 export default function DashboardShell({
   title,
   role,
+  activeView = "overview",
   children,
 }: {
   title: string;
   role: string;
+  activeView?: string;
   children: React.ReactNode;
 }) {
+  const root = role === "SUPER_ADMIN" ? "/superadmin" : role === "CONTRIBUTOR" ? "/contributor" : "/admin";
+  const destination = (view: string) => view === "overview" ? root : `${root}?view=${view}`;
   return (
     <main className="dash">
       <aside>
@@ -24,29 +28,29 @@ export default function DashboardShell({
           <img src="/images/west-nile-sports-logo.png" alt="West Nile Sports" />
         </Link>
         <nav>
-          <Link className="active" href={role === "SUPER_ADMIN" ? "/superadmin" : "/admin"}>
+          <Link className={activeView === "overview" ? "active" : ""} href={destination("overview")}>
             <LayoutDashboard />
             Overview
           </Link>
-          <Link href="/admin/content">
+          <Link className={activeView === "content" ? "active" : ""} href={destination("content")}>
             <FileText />
             Content
           </Link>
-          <Link href="/scores">
+          <Link className={activeView === "live" ? "active" : ""} href={destination("live")}>
             <Radio />
             Live centre
           </Link>
           {role === "SUPER_ADMIN" && (
-            <Link href="/superadmin">
+            <Link className={activeView === "accounts" ? "active" : ""} href={destination("accounts")}>
               <Users />
               Accounts
             </Link>
           )}
-          <Link href="/trending">
+          <Link className={activeView === "analytics" ? "active" : ""} href={destination("analytics")}>
             <Activity />
             Analytics
           </Link>
-          <Link href="/account">
+          <Link className={activeView === "security" ? "active" : ""} href={destination("security")}>
             <ShieldCheck />
             Security
           </Link>

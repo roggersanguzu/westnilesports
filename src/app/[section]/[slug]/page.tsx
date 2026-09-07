@@ -17,6 +17,8 @@ import { ContentEntry } from "@/models/ContentEntry";
 import { Match } from "@/models/Match";
 import { optimizedMediaUrl } from "@/lib/media";
 import FanFeature from "@/components/FanFeature";
+import UgandaClubProfile from "@/components/UgandaClubProfile";
+import UgandaSportDesk from "@/components/UgandaSportDesk";
 const titleFrom = (slug: string) =>
   slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const storyData: Record<
@@ -125,7 +127,7 @@ const sportData: Record<
   },
   volleyball: {
     description:
-      "Regional clubs, schools, national championships and international volleyball.",
+      "Regional clubs, schools, Uganda's national league and federation-published volleyball pathways.",
     image: "/images/volleyball-report.jpg",
     competitions: [
       "West Nile Open",
@@ -158,7 +160,7 @@ const sportData: Record<
   athletics: {
     description:
       "Track, field, road running and the athletes representing West Nile.",
-    image: "/images/west-nile-hero.png",
+    image: "/images/athletics-report.jpg",
     competitions: [
       "District Trials",
       "National Championships",
@@ -173,6 +175,8 @@ const sportData: Record<
   },
   rugby: { description: "West Nile clubs, schools and Uganda Rugby competitions followed across the region.", image: "/images/rugby-west-nile-editorial.jpg", competitions: ["West Nile Rugby", "Uganda Rugby Premiership", "Schools Rugby", "Uganda Cup"], stories: ["Regional rugby development", "Uganda fixture guide", "Schools build contact skills safely"] },
   netball: { description: "Community, schools and national netball with a focus on the women growing the game.", image: "/images/netball-west-nile-editorial.jpg", competitions: ["West Nile Schools Netball", "Uganda Netball League", "District Championships", "National Schools Netball"], stories: ["Schools calendar", "Coaching and officiating", "Regional players to follow"] },
+  hockey: { description: "Uganda club hockey, school development and the West Nile athletes finding a pathway into the national game.", image: "/images/uganda-hockey-editorial.png", competitions: ["Uganda Hockey League", "National Hockey Championship", "Schools Hockey", "Regional Development Series"], stories: ["Uganda hockey fixture desk", "Schools introduce safe hockey pathways", "Coaches building the regional game"] },
+  tennis: { description: "Community tennis, junior development and Uganda competition reporting with practical access information for West Nile players.", image: "/images/uganda-tennis-editorial.png", competitions: ["Uganda Tennis Open", "National Junior Circuit", "Schools Tennis", "West Nile Community Series"], stories: ["Junior competition calendar", "Community courts grow access", "Uganda players to follow"] },
   boxing: { description: "Local gyms, sanctioned contests and the fighters representing West Nile nationally.", image: "/images/boxing-report.jpg", competitions: ["Regional Boxing Card", "Uganda Open", "National Championships", "Schools Boxing"], stories: ["Young fighters prepare", "Gym safety and development", "Verified national results"] },
   motorsport: { description: "Ugandan rallying, northern routes and regional crews followed in West Nile.", image: "/images/motorsport-report.jpg", competitions: ["Uganda Rally Championship", "Pearl of Africa Rally", "Northern Rally", "Uganda Autocross"], stories: ["Northern route preview", "Crew and machine profiles", "Spectator safety guide"] },
 };
@@ -210,6 +214,15 @@ async function findContent(kind: string, slug: string) {
   try { await connectMongo(); return await ContentEntry.findOne({ kind, slug, status: "PUBLISHED" }).lean() as null | { title: string; summary: string; eyebrow?: string; content?: string[]; facts?: string[]; related?: {label?:string;href?:string}[]; image?: {url?:string;alt?:string} }; }
   catch { return null; }
 }
+async function findUgandaClubName(slug: string) {
+  if (!/^uftm\d+$/.test(slug)) return null;
+  try {
+    const response = await fetch(`https://www.ugandafootball.com/team.php?t=${slug}`, { next:{ revalidate:3600 }, signal:AbortSignal.timeout(8000) });
+    if (!response.ok) return null;
+    const html = await response.text();
+    return html.match(/<title>\s*([^<]+?)\s*-\s*Team Info/i)?.[1]?.trim() || null;
+  } catch { return null; }
+}
 export async function generateMetadata({
   params,
 }: {
@@ -220,13 +233,15 @@ export async function generateMetadata({
   const article = section === "stories" ? await findArticle(slug) : null;
   const local = storyData[slug];
   const competition = section === "competitions" ? competitionData[slug] : null;
-  const title = article?.title || local?.title || competition?.title || titleFrom(slug);
+  const clubName = section === "teams" ? await findUgandaClubName(slug) : null;
+  const title = article?.title || local?.title || competition?.title || clubName || titleFrom(slug);
   return {
     title: `${title} | West Nile Sports`,
     description:
       article?.summary ||
       local?.summary ||
       competition?.summary ||
+      (clubName ? `Current competition, squad and official record links for ${clubName}, presented by West Nile Sports with Uganda Football attribution.` : null) ||
       `Verified ${title} coverage from West Nile Sports.`,
     alternates: { canonical: `/${section}/${slug}` },
     openGraph: {
@@ -248,6 +263,11 @@ export default async function DetailPage({
 }) {
   const { section, slug } = await params;
   if (section === "fan-zone") return <FanFeature slug={slug} />;
+  if (section === "teams") {
+    const teamContent = await findContent("TEAM", slug);
+    const editorial = teamContent ? { title:teamContent.title, summary:teamContent.summary, eyebrow:teamContent.eyebrow, content:teamContent.content, facts:teamContent.facts, imageUrl:teamContent.image?.url } : null;
+    return <main className="context-page club-profile-page"><DetailNav section="clubs" /><UgandaClubProfile clubId={slug} editorial={editorial} /></main>;
+  }
   if (section === "sports") return <SportPage slug={slug} />;
   if (section === "matches") return <MatchPage slug={slug} />;
   if (section === "competitions") return <CompetitionPage slug={slug} />;
@@ -397,6 +417,7 @@ async function SportPage({ slug }: { slug: string }) {
         </div>
       </header>
       <section>
+        <UgandaSportDesk sport={slug} />
         <div className="context-block">
           <h2>Competitions</h2>
           <div className="context-cards">
@@ -443,18 +464,7 @@ async function resolveMatch(slug:string):Promise<MatchView|null>{
     const stored=await Match.findOne({$or:filters}).lean() as null | {competition:string;homeTeam:string;awayTeam:string;homeScore?:number;awayScore?:number;status:string;clock?:string;startsAt:Date;venue?:string;source:{name:string;url?:string};events?:{minute?:string;detail?:string;type?:string;player?:string}[]};
     if(stored)return{league:stored.competition,home:stored.homeTeam,away:stored.awayTeam,score:stored.homeScore!=null&&stored.awayScore!=null?`${stored.homeScore} : ${stored.awayScore}`:"VS",status:stored.clock||stored.status,venue:stored.venue||"Venue awaiting official confirmation",startsAt:stored.startsAt.toISOString(),summary:`${stored.competition} match information supplied by ${stored.source.name}.`,source:stored.source.name,sourceUrl:stored.source.url,events:(stored.events||[]).map(event=>({minute:event.minute,detail:event.detail||[event.type,event.player].filter(Boolean).join(" · ")})).filter(event=>event.detail)};
   }catch{}
-  const eventId=slug.replace(/^global-/,"");
-  if(!/^\d+$/.test(eventId))return null;
-  try{
-    const response=await fetch(`https://www.thesportsdb.com/api/v1/json/123/lookupevent.php?id=${encodeURIComponent(eventId)}`,{next:{revalidate:300},signal:AbortSignal.timeout(8000)});
-    if(!response.ok)return null;
-    const event=(await response.json()).events?.[0] as Record<string,string|null>|undefined;
-    if(!event)return null;
-    const startsAt=event.strTimestamp||`${event.dateEvent||""}T${event.strTime||"00:00:00"}Z`;
-    const hasScore=event.intHomeScore!=null&&event.intAwayScore!=null;
-    const finished=hasScore||/finished|full time|after extra time/i.test(event.strStatus||"");
-    return{league:event.strLeague||"International match",home:event.strHomeTeam||"Home",away:event.strAwayTeam||"Away",score:hasScore?`${event.intHomeScore} : ${event.intAwayScore}`:"VS",status:finished?"FINAL":Date.parse(startsAt)>Date.now()?"UPCOMING":event.strStatus||"STATUS PENDING",venue:event.strVenue||"Venue awaiting official confirmation",startsAt,summary:`Verified fixture data from TheSportsDB for ${event.strLeague||"this competition"}.`,source:"TheSportsDB",sourceUrl:"https://www.thesportsdb.com",events:[]};
-  }catch{return null;}
+  return null;
 }
 async function MatchPage({ slug }: { slug: string }) {
   const match = await resolveMatch(slug);

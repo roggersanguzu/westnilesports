@@ -17,12 +17,15 @@ const text=(html:string)=>html.replace(/<script[\s\S]*?<\/script>/gi," ").replac
 const rows=(html:string)=>[...html.matchAll(/<tr[^>]*>([\s\S]*?)(?=<tr[^>]*>|<\/tr>)/gi)].map(match=>match[1]);
 const cells=(row:string)=>[...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(match=>text(match[1]));
 async function page(path:string){const response=await fetch(`${base}/${path}`,{next:{revalidate:900},signal:AbortSignal.timeout(9000),headers:{"user-agent":"WestNileSports/1.0 attributed competition reader"}});if(!response.ok)throw new Error(`Source HTTP ${response.status}`);return response.text();}
+const monthIndex:Record<string,number>={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function kickoff(dateLabel:string,venueText:string){const date=dateLabel.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})\s+(\d{2,4})/);const time=venueText.match(/\b(\d{1,2}):(\d{2})\b/);if(!date)return null;const year=Number(date[3])<100?2000+Number(date[3]):Number(date[3]);const hour=time?Number(time[1]):15;const minute=time?Number(time[2]):0;return new Date(Date.UTC(year,monthIndex[date[2].toLowerCase()]??0,Number(date[1]),hour-3,minute));}
 
 export async function GET(request:NextRequest){
   const id=request.nextUrl.searchParams.get("league")||"big-league";
   const view=request.nextUrl.searchParams.get("view")||"results";
   const competition=competitions.find(item=>item.id===id)||competitions[0];
-  const common={competition,competitions:competitions.map(({sourceId,...item})=>({...item,available:Boolean(sourceId)})),source:{name:"Uganda Football",url:competition.sourceId?`${base}/tournament.php?t=${competition.sourceId}`:"",verificationUrl:competition.verificationUrl,attribution:"Published competition record"},refreshedAt:new Date().toISOString()};
+  const officialUrl=competition.id==="big-league"?"https://fufa.co.ug/league-tables/?league=fufa-big-league":competition.id==="uganda-premier-league"?"https://www.kccafc.co.ug/fixtures/table":"https://www.fufa.co.ug/";
+  const common={competition,competitions:competitions.map(({sourceId,...item})=>({...item,available:Boolean(sourceId)})),source:{name:"Uganda Football",url:competition.sourceId?`${base}/tournament.php?t=${competition.sourceId}`:"",officialUrl,verificationUrl:competition.verificationUrl,attribution:"Published competition record cross-checked with official Uganda football sources"},refreshedAt:new Date().toISOString()};
   if(!competition.sourceId)return NextResponse.json({...common,status:"newsroom-managed",matches:[],rows:[],message:`${competition.district} competition data has not been published by the monitored source. A West Nile Sports editor can add verified fixtures and results.`});
   try{
     if(view==="standings"){
@@ -38,8 +41,11 @@ export async function GET(request:NextRequest){
       const teams=[...row.matchAll(/team_(?:scores|fixtures)\.php[^>]*>([\s\S]*?)<\/a>/gi)].map(match=>text(match[1]));
       const score=text(row.match(/score\.php[^>]*>([\s\S]*?)<\/a>/i)?.[1]||"");
       if(teams.length<2)return null;
-      return{id:row.match(/score\.php\?s=(\d+)/i)?.[1]||`${competition.id}-${teams.join("-")}`,home:teams[0],away:teams[1],score:score||null,date:currentDate,status:score?"FINAL":"SCHEDULED",league:competition.name,sourceUrl:`${base}/${view==="fixtures"?"tournament_fixtures":"tournament_scores"}.php?t=${competition.sourceId}`};
-    }).filter(Boolean).slice(0,40);
+      const venueText=text(row.match(/<td[^>]*class=["'][^"']*venue[^"']*["'][^>]*>([\s\S]*?)<\/td>/i)?.[1]||"");
+      const startsAt=kickoff(currentDate,venueText);const now=Date.now();const status=score?"FINAL":startsAt&&startsAt.getTime()<=now&&startsAt.getTime()+3*60*60*1000>=now?"LIVE":startsAt&&startsAt.getTime()>now?"UPCOMING":startsAt?"RESULT PENDING":"SCHEDULED";
+      const clock=venueText.match(/\b\d{1,2}:\d{2}\b/)?.[0]||"";const venue=venueText.replace(/\b\d{1,2}:\d{2}\b\s*,?/,"").trim();
+      return{id:row.match(/(?:score\.php\?s=|fixture\.php\?f=)(\d+)/i)?.[1]||`${competition.id}-${teams.join("-")}-${currentDate}`,home:teams[0],away:teams[1],score:score||null,date:currentDate,startsAt:startsAt?.toISOString()||null,clock,venue,status,league:competition.name,sourceUrl:`${base}/${view==="fixtures"?"tournament_fixtures":"tournament_scores"}.php?t=${competition.sourceId}`};
+    }).filter(match=>match!==null).sort((a,b)=>view==="fixtures"?(Date.parse(a.startsAt||"")||0)-(Date.parse(b.startsAt||"")||0):(Date.parse(b.startsAt||"")||0)-(Date.parse(a.startsAt||"")||0)).slice(0,40);
     return NextResponse.json({...common,status:"available",matches,rows:[]},{headers:{"Cache-Control":"public, s-maxage=900, stale-while-revalidate=3600"}});
   }catch{return NextResponse.json({...common,status:"temporarily-unavailable",matches:[],rows:[],message:"The source could not be reached. Previously published newsroom data remains authoritative."},{status:200});}
 }

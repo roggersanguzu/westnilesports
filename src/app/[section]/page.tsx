@@ -7,6 +7,7 @@ import { ContentEntry } from "@/models/ContentEntry";
 import { Article } from "@/models/Article";
 import { optimizedMediaUrl } from "@/lib/media";
 import LocalLeagueCentre from "@/components/LocalLeagueCentre";
+import UgandaClubDirectory from "@/components/UgandaClubDirectory";
 
 type Card = { label: string; title: string; summary: string; href: string; image: string };
 
@@ -30,6 +31,10 @@ const sportCards: Card[] = [
   ["Volleyball", "Regional leagues, schools competition and national representation.", "volleyball-report.jpg"],
   ["Basketball", "Community courts, club programmes and Uganda's national game.", "basketball-report.jpg"],
   ["Athletics", "Track, road and field coverage from schools to elite level.", "athletics-report.jpg"],
+  ["Rugby", "West Nile clubs, schools rugby and Uganda national pathways.", "rugby-west-nile-editorial.jpg"],
+  ["Netball", "District competition, school programmes and Uganda's national game.", "netball-west-nile-editorial.jpg"],
+  ["Hockey", "Uganda club hockey, youth development and national competition.", "uganda-hockey-editorial.png"],
+  ["Tennis", "Community courts, junior pathways and Uganda tournament reporting.", "uganda-tennis-editorial.png"],
   ["Boxing", "Local fighters, training camps and verified results.", "boxing-report.jpg"],
   ["Motorsport", "Ugandan rallying, northern routes and regional crews.", "motorsport-report.jpg"],
 ].map(([title, summary, image]) => ({ label: "Sport desk", title, summary, href: `/sports/${title.toLowerCase()}`, image: `/images/${image}` }));
@@ -42,6 +47,7 @@ const copy: Record<string, [string, string, string]> = {
   tables: ["Competition centre", "Tables and standings", "Current position, form and promotion races from the competitions followed across West Nile."],
   trending: ["Most read", "What West Nile is reading", "The reports drawing the strongest verified readership across the publication today."],
   sports: ["Every game matters", "Explore every sport", "One home for West Nile competitions, local athletes and Uganda's national sporting pathways."],
+  clubs: ["Uganda club directory", "Clubs from every region", "Search current teams across Uganda's national and regional football structure, with district, competition and squad records linked to their published sources."],
   "fan-zone": ["Built for supporters", "The West Nile fan zone", "A responsible, moderated space for predictions, reactions, club loyalty and supporter debate."],
   grassroots: ["Future champions", "Schools and grassroots", "The teachers, coaches, academies and organisers creating the region's sporting future."],
   venues: ["Matchday guide", "Grounds across West Nile", "Arrival guidance, facilities and supporter information for the venues at the heart of regional sport."],
@@ -64,10 +70,10 @@ const policy: Record<string, string[]> = {
   "editorial-policy": ["Reports distinguish confirmed facts from comment. Anonymous sourcing requires a clear public-interest reason and editorial review.", "Material errors are corrected promptly. Sponsored work is labelled and does not determine newsroom conclusions."],
 };
 
-export default async function SectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ league?: string }> }) {
+export default async function SectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ league?: string; view?: string }> }) {
   const { section } = await params;
   if (section === "international") redirect("/competitions");
-  const { league } = await searchParams;
+  const { league, view } = await searchParams;
   type StoredSection = { eyebrow?: string; title: string; summary: string; image?: {url?:string} };
   let stored: StoredSection | null = null;
   let publishedCards: Card[] = [];
@@ -84,8 +90,8 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
   const cards = publishedCards.length ? publishedCards : section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
   return <main className="section-landing">
     <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span><div id="preference-slot" aria-label="Theme and language controls" /></nav>
-    <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
-    {["competitions", "scores", "tables"].includes(section) ? <LocalLeagueCentre initialLeague={league} initialTab={section === "tables" ? "standings" : section === "scores" ? "results" : "summary"} /> : policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
+    <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : section === "clubs" ? "/images/west-nile-football-hero-v2.png" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
+    {section === "clubs" ? <UgandaClubDirectory /> : ["competitions", "scores", "tables"].includes(section) ? <LocalLeagueCentre initialLeague={league} initialTab={section === "tables" ? "standings" : section === "scores" && ["fixtures", "results", "standings"].includes(view || "") ? view : section === "scores" ? "results" : "summary"} /> : policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
       <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div><Image src={card.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}
     {section === "venues" && <aside className="section-note"><MapPin /> Venue details are checked with organisers before matchday. Confirm late access changes with the host club.</aside>}
   </main>;
