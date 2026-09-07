@@ -1,9 +1,9 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element, react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, ExternalLink, MapPin, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, MapPin, Search, ShieldCheck } from "lucide-react";
 
 type Club = {
   id: string;
@@ -29,6 +29,8 @@ export default function UgandaClubDirectory() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => setQuery(new URLSearchParams(window.location.search).get("q") || ""), []);
 
   useEffect(() => {
     fetch("/api/uganda-clubs")
@@ -71,6 +73,6 @@ export default function UgandaClubDirectory() {
       </div>
       {!clubs.length && <div className="club-directory-state"><Building2 />No club matches that search. Try a district or region.</div>}
     </>}
-    <footer><p>Club names, registration and competition membership are synced from published Uganda Football records and checked against official FUFA and club desks.</p>{directory.source && <a href={directory.source.url} target="_blank" rel="noreferrer">Open source directory <ExternalLink /></a>}</footer>
+    <footer><p>Club names, registration and competition membership are synced from published Uganda Football records and checked against official FUFA and club desks.</p>{directory.source && <Link href="/sources">Review source policy <ArrowRight /></Link>}</footer>
   </section>;
 }

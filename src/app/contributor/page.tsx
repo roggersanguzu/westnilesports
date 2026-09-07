@@ -9,9 +9,9 @@ import { requireRoles } from "@/lib/permissions";
 
 const titles:Record<string,string>={overview:"Contributor workspace",content:"Content workspace",live:"Live match desk",analytics:"Contribution analytics",security:"Security centre"};
 export default async function Contributor({searchParams}:{searchParams:Promise<{view?:string;temporary?:string}>}) {
-  if (!(await requireRoles(["SUPER_ADMIN", "ADMIN", "CONTRIBUTOR"]))) redirect("/login");
+  const actor=await requireRoles(["SUPER_ADMIN", "ADMIN", "CONTRIBUTOR"]); if(!actor) redirect("/login");
   const query=await searchParams;const view=Object.hasOwn(titles,query.view||"")?query.view!:"overview";
-  return <DashboardShell title={titles[view]} role="CONTRIBUTOR" activeView={view}>
+  return <DashboardShell title={titles[view]} role="CONTRIBUTOR" userName={actor.name} userEmail={actor.email} activeView={view}>
     {view==="content"?<div className="dash-panel content-workspace"><h2>Update verified content</h2><p>Create or update homepage, sport, competition, team and venue entries assigned by the newsroom.</p><ContentManager/></div>:
     view==="live"?<DashboardLiveCentre/>:
     view==="security"?<DashboardSecurity temporary={query.temporary==="1"}/>:

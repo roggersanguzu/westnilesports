@@ -45,12 +45,13 @@ const titles: Record<string, string> = {
 };
 
 export default async function SuperAdmin({ searchParams }: { searchParams: Promise<{ view?: string; temporary?: string }> }) {
-  if (!(await requireRoles(["SUPER_ADMIN"]))) redirect("/login");
+  const actor = await requireRoles(["SUPER_ADMIN"]);
+  if (!actor) redirect("/login");
   const query = await searchParams;
   const view = Object.hasOwn(titles, query.view || "") ? query.view! : "overview";
   const data = await metrics();
   return (
-    <DashboardShell title={titles[view]} role="SUPER_ADMIN" activeView={view}>
+    <DashboardShell title={titles[view]} role="SUPER_ADMIN" userName={actor.name} userEmail={actor.email} activeView={view}>
       {view === "accounts" ? <UserManagement /> :
        view === "live" ? <DashboardLiveCentre /> :
        view === "security" ? <DashboardSecurity temporary={query.temporary === "1"} /> :

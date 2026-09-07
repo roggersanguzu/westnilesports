@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element, react/no-unescaped-entities */
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -19,6 +19,7 @@ import { optimizedMediaUrl } from "@/lib/media";
 import FanFeature from "@/components/FanFeature";
 import UgandaClubProfile from "@/components/UgandaClubProfile";
 import UgandaSportDesk from "@/components/UgandaSportDesk";
+import { getLocalNews, type LocalNewsItem } from "@/lib/localNews";
 const titleFrom = (slug: string) =>
   slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const storyData: Record<
@@ -231,14 +232,15 @@ export async function generateMetadata({
   const { section, slug } = await params;
   if (section === "competitions" && ["premier-league", "champions-league", "afcon"].includes(slug)) redirect("/competitions");
   const article = section === "stories" ? await findArticle(slug) : null;
+  const newswire = section === "newswire" ? (await getLocalNews()).items.find((item) => item.id === slug) : null;
   const local = storyData[slug];
   const competition = section === "competitions" ? competitionData[slug] : null;
   const clubName = section === "teams" ? await findUgandaClubName(slug) : null;
-  const title = article?.title || local?.title || competition?.title || clubName || titleFrom(slug);
+  const title = newswire?.title || article?.title || local?.title || competition?.title || clubName || titleFrom(slug);
   return {
     title: `${title} | West Nile Sports`,
     description:
-      article?.summary ||
+      newswire?.excerpt || article?.summary ||
       local?.summary ||
       competition?.summary ||
       (clubName ? `Current competition, squad and official record links for ${clubName}, presented by West Nile Sports with Uganda Football attribution.` : null) ||
@@ -262,6 +264,7 @@ export default async function DetailPage({
   params: Promise<{ section: string; slug: string }>;
 }) {
   const { section, slug } = await params;
+  if (section === "newswire") return <NewswirePage slug={slug} />;
   if (section === "fan-zone") return <FanFeature slug={slug} />;
   if (section === "teams") {
     const teamContent = await findContent("TEAM", slug);
@@ -337,6 +340,14 @@ export default async function DetailPage({
       </article>
     </main>
   );
+}
+
+async function NewswirePage({slug}:{slug:string}) {
+  const payload=await getLocalNews();
+  const item=payload.items.find((entry)=>entry.id===slug) as LocalNewsItem|undefined;
+  if(!item)return <main className="article-page"><DetailNav section="latest"/><article><span>UGANDA SPORTS NEWSWIRE</span><h1>Update no longer available</h1><p className="standfirst">This syndicated record is no longer present in the publisher's current feed. West Nile Sports does not invent or retain an unverified copy.</p><Related category="Uganda sport"/></article></main>;
+  const published=item.publishedAt&&!Number.isNaN(Date.parse(item.publishedAt))?new Date(item.publishedAt).toLocaleString("en-UG",{dateStyle:"long",timeStyle:"short"}):"Latest published update";
+  return <main className="article-page newswire-article"><DetailNav section="latest"/><article><span>{item.sport}</span><h1>{item.title}</h1><div className="article-meta"><b>West Nile Sports source desk</b><small><Clock3/>{published}</small></div><div className="newswire-source-mark"><i>{item.source.split(/\s+/).map((word)=>word[0]).join("").slice(0,3)}</i><span><small>ATTRIBUTED PUBLISHER</small><b>{item.source}</b></span></div><p className="standfirst">{item.excerpt||`A current ${item.sport.toLowerCase()} update published by ${item.source}.`}</p><p>This card was created automatically from the publisher's public feed and cleaned for readability. West Nile Sports presents the headline and short source summary for discovery; reporting rights remain with the named publisher.</p><aside className="article-sources"><b>Source record</b><a href={item.url} target="_blank" rel="noreferrer">Read the complete report at {item.source}</a></aside><Related category={item.sport}/></article></main>;
 }
 async function CompetitionPage({ slug }: { slug: string }) {
   const stored = await findContent("COMPETITION", slug);

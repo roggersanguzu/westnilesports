@@ -8,14 +8,19 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import DashboardLogout from "@/components/DashboardLogout";
 export default function DashboardShell({
   title,
   role,
+  userName,
+  userEmail,
   activeView = "overview",
   children,
 }: {
   title: string;
   role: string;
+  userName: string;
+  userEmail: string;
   activeView?: string;
   children: React.ReactNode;
 }) {
@@ -55,6 +60,11 @@ export default function DashboardShell({
             Security
           </Link>
         </nav>
+        <div className="dashboard-account">
+          <i>{userName.split(/\s+/).map((part) => part[0]).join("").slice(0,2).toUpperCase()}</i>
+          <span><b>{userName}</b><small>{userEmail}</small></span>
+          <DashboardLogout />
+        </div>
         <Link href="/">View publication</Link>
       </aside>
       <section className="dash-main">
@@ -63,7 +73,7 @@ export default function DashboardShell({
             <span>{role.replace("_", " ")}</span>
             <h1>{title}</h1>
           </div>
-          <i>System online</i>
+          <div className="dashboard-header-user"><span>Signed in as</span><b>{userName}</b><i>System online</i></div>
         </header>
         {children}
       </section>

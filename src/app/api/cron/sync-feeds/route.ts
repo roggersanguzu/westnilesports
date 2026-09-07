@@ -58,7 +58,15 @@ export async function GET(request: NextRequest) {
       const fixtures = Array.isArray(body)
         ? body
         : body.matches || body.fixtures || [];
-      for (const item of fixtures)
+      const ugandaFixtures = fixtures.filter((item:Record<string,unknown>) => /Uganda|FUFA|West Nile|Arua|Koboko|Nebbi|Moyo|Yumbe|Adjumani|Maracha|Pakwach|Terego|Zombo|KCCA|Onduparaka|Paidha|Kitara|Vipers|Express|URA|BUL|Maroons/i.test(JSON.stringify(item)));
+      const normalizeStatus=(value:unknown) => {
+        const status=String(value||"SCHEDULED").toUpperCase();
+        if(["FINISHED","FT","COMPLETED","PAST"].includes(status))return "FINAL";
+        if(["UPCOMING","NOT_STARTED","NS"].includes(status))return "SCHEDULED";
+        if(["HALFTIME","HT","PAUSED"].includes(status))return "BREAK";
+        return ["SCHEDULED","LIVE","BREAK","FINAL","POSTPONED","CANCELLED"].includes(status)?status:"SCHEDULED";
+      };
+      for (const item of ugandaFixtures)
         await Match.updateOne(
           { externalId: String(item.id) },
           {
@@ -71,7 +79,7 @@ export async function GET(request: NextRequest) {
               awayTeam: item.awayTeam || item.away?.name,
               homeScore: item.homeScore ?? item.score?.home,
               awayScore: item.awayScore ?? item.score?.away,
-              status: item.status || "SCHEDULED",
+              status: normalizeStatus(item.status),
               clock: item.clock,
               startsAt: new Date(item.startsAt || item.date),
               venue: item.venue,
@@ -84,7 +92,7 @@ export async function GET(request: NextRequest) {
           },
           { upsert: true },
         );
-      report.sports = `${fixtures.length} matches checked`;
+      report.sports = `${fixtures.length} checked, ${ugandaFixtures.length} Uganda records imported`;
     } catch (error) {
       report.sports =
         error instanceof Error ? error.message : "Sports sync failed";

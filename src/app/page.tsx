@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 
 type MatchItem = { id:string;sport:string;league:string;state:string;clock:string;home:string;away:string;a:string;b:string;sa:string;sb:string;source:string;href?:string };
-type FeedItem = { source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
+type FeedItem = { id:string;source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
 type HeroContent = { eyebrow:string;title:string;summary:string;image:string;href:string };
 type StandingItem = { position:string;team:string;played:string;difference:string;points:string };
 const initialMatches: MatchItem[] = [];
@@ -326,9 +326,10 @@ export default function Home() {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 2600);
   };
+  const communityMatch = matches[0];
 
   return (
-    <main>
+    <main className="home-page">
       {notice && (
         <div className="toast" role="status">
           {notice}
@@ -503,7 +504,7 @@ export default function Home() {
         </div>
         <div className="score-tools inner">
           <div>
-            {["All", "Football", "Volleyball", "Basketball", "Rugby"].map(
+            {["All", "Football", "Volleyball", "Basketball", "Rugby", "Netball", "Hockey", "Tennis", "Athletics"].map(
               (s) => (
                 <button
                   className={activeSport === s ? "active" : ""}
@@ -659,7 +660,7 @@ export default function Home() {
               >
                 <span className="sport-photo">
                   <Image src={s.image} alt={`${s.name} coverage`} fill sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw" />
-                  <b>0{index + 1}</b>
+                  <b>{String(index + 1).padStart(2,"0")}</b>
                   <i><span /> {liveCount ? "Updating live" : "Coverage desk"}</i>
                 </span>
                 <div className="sport-copy">
@@ -730,7 +731,7 @@ export default function Home() {
             </div>
             {homeStandings.map((r, i) => (
               <a
-                href="/competitions?league=big-league"
+                href={`/clubs?q=${encodeURIComponent(r.team)}`}
                 className="table-row"
                 key={r.team}
               >
@@ -809,18 +810,8 @@ export default function Home() {
               <b>{matches.length ? `${matches.length} matches tracked` : "Waiting for a verified match"}</b>
             </header>
             <div className="live-score">
-              <small>{matches[0] ? `${matches[0].league} · ${matches[0].clock}` : "Live community opens with the next verified match"}</small>
-              <div>
-                <span>
-                  <i className="team-logo t0">ON</i>Onduparaka
-                </span>
-                <strong>
-                  2 <i /> 1
-                </strong>
-                <span>
-                  <i className="team-logo t2">PB</i>Paidha BA
-                </span>
-              </div>
+              <small>{communityMatch ? `${communityMatch.league} · ${communityMatch.clock}` : "Live community opens with the next verified match"}</small>
+              {communityMatch?<div><span><i className="team-logo t0">{communityMatch.a}</i>{communityMatch.home}</span><strong>{communityMatch.sa||"–"} <i /> {communityMatch.sb||"–"}</strong><span><i className="team-logo t2">{communityMatch.b}</i>{communityMatch.away}</span></div>:<div className="community-standby"><Radio/><span><b>Next verified match</b>Reactions open when the newsroom publishes a fixture.</span></div>}
             </div>
             <div className="momentum">
               <span>MATCH MOMENTUM</span>
@@ -867,39 +858,15 @@ export default function Home() {
             and official club channels. Rights remain with each publisher.
           </p>
           <div>
-            <a
-              href="https://www.fufa.co.ug/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              FUFA <ArrowRight />
-            </a>
-            <a
-              href="https://www.ugandafootball.com/directory.php"
-              target="_blank"
-              rel="noreferrer"
-            >
-              UGANDA FOOTBALL <ArrowRight />
-            </a>
-            <a
-              href="https://www.flashscore.com/football/uganda/premier-league/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              FLASHSCORE UGANDA <ArrowRight />
-            </a>
-            <a
-              href="https://www.kccafc.co.ug/news"
-              target="_blank"
-              rel="noreferrer"
-            >
-              KCCA FC <ArrowRight />
-            </a>
+            <a href="/competitions">FUFA COMPETITIONS <ArrowRight /></a>
+            <a href="/clubs">UGANDA CLUB DIRECTORY <ArrowRight /></a>
+            <a href="/scores">VERIFIED MATCH CENTRE <ArrowRight /></a>
+            <a href="/latest">UGANDA NEWS DESK <ArrowRight /></a>
           </div>
         </div>
       </section>
 
-      <section className="external-desk inner" data-reveal><header><span>UGANDA FOOTBALL NEWSWIRE</span><h2>Latest from the national game</h2><p>Current official and attributed Ugandan football headlines, with direct links to the original publisher.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking Ugandan football desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={item.url} target="_blank" rel="noreferrer" key={item.url} aria-label={`Read ${item.title} at ${item.source}`}><div className="wire-source"><i aria-hidden="true">{item.source.split(/\s+/).map(word=>word[0]).join("").slice(0,3)}</i><span>{item.sport}<b>{item.source}</b></span></div><h3>{item.title}</h3>{item.excerpt&&<p>{item.excerpt}</p>}<small><time dateTime={item.publishedAt}>{item.publishedAt ? new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Latest update"}</time><em>Open original <ArrowRight/></em></small></a>)}</div>:<div className="wire-loading"><Radio/>Local sources are temporarily unavailable. Automatic retry is active.</div>}</section>
+      <section className="external-desk inner" data-reveal><header><span>UGANDA SPORTS NEWSWIRE</span><h2>Latest from the national game</h2><p>Current attributed Ugandan sports reporting is converted into clean West Nile Sports cards. Open a card here first, then review its publisher attribution.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking Ugandan sports desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={`/newswire/${item.id}`} key={item.id} aria-label={`Read ${item.title} in West Nile Sports`}><div className="wire-source"><i aria-hidden="true">{item.source.split(/\s+/).map(word=>word[0]).join("").slice(0,3)}</i><span>{item.sport}<b>{item.source}</b></span></div><h3>{item.title}</h3>{item.excerpt&&<p>{item.excerpt}</p>}<small><time dateTime={item.publishedAt}>{item.publishedAt&&!Number.isNaN(Date.parse(item.publishedAt))?new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Latest update"}</time><em>Open coverage <ArrowRight/></em></small></a>)}</div>:<div className="wire-loading"><Radio/>Local sources are temporarily unavailable. Automatic retry is active.</div>}</section>
 
       <section className="newsletter inner" id="newsletter" data-reveal>
         <div>
