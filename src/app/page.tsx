@@ -399,7 +399,6 @@ export default function Home() {
                 <a href="/latest?type=analysis">Analysis</a>
                 <a href="/latest?type=opinion">Opinion</a>
                 <a href="/latest?type=transfers">Transfer reports</a>
-                <a href="/sources/man-chocho">Man Chocho</a>
               </div>
             </div>
             <div className={`nav-item local-nav ${openNav === "local" ? "expanded" : ""}`}>

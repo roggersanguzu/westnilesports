@@ -3323,3 +3323,39 @@ html[dir="rtl"] .contact-page > nav #preference-slot { margin-left: 0; margin-ri
 .player-record{border-bottom:1px solid #bacbbe;padding:15px}.player-record summary{display:flex;align-items:center;gap:18px;cursor:pointer}.player-record summary>i{font:700 22px var(--font-display);color:var(--green)}.player-record summary>span{display:flex;flex-direction:column;gap:6px}.player-record summary small{font-size:11px;color:var(--muted)}.player-record summary svg{margin-left:auto;width:16px}.player-record p{padding:18px 0;font-size:13px;line-height:1.8}
 
 .fan-zone .supporter-panel{background:#10271e;transform:none;border:1px solid #44644f}.community-panel-intro{padding:32px;color:#fff}.community-panel-intro>span{font-size:9px;letter-spacing:.1em;color:#c0d57e}.community-panel-intro h3{font:700 40px/1.1 var(--font-display);margin:18px 0}.community-panel-intro h3 em{color:var(--lime);font-style:normal}.community-panel-intro p{font-size:13px;line-height:1.8;color:#c7d8cd}.fan-zone .supporter-live-actions{padding-top:0}.fan-zone .supporter-live-actions a{color:#eff7ef;background:#254636;border-color:#4c6a56}.fan-zone .supporter-live-actions a:hover{background:#365f46}.supporter-tool form>a{display:inline-flex;align-items:center;gap:8px}
+
+/* The light panel owns its text colours instead of inheriting the dark section. */
+html:not([data-theme="dark"]) .fan-zone .supporter-panel {
+  background: #ffffff;
+  color: #153b2b;
+  border-color: #c5d5ca;
+}
+html:not([data-theme="dark"]) .supporter-panel > header {
+  background: #e8f1eb;
+  color: #153b2b;
+  border-bottom: 1px solid #c5d5ca;
+}
+html:not([data-theme="dark"]) .supporter-panel > header span,
+html:not([data-theme="dark"]) .community-panel-intro > span,
+html:not([data-theme="dark"]) .community-panel-intro h3 em {
+  color: #27613e;
+}
+html:not([data-theme="dark"]) .community-panel-intro,
+html:not([data-theme="dark"]) .community-panel-intro h3 {
+  color: #153b2b;
+}
+html:not([data-theme="dark"]) .community-panel-intro p {
+  color: #435c4e;
+}
+html:not([data-theme="dark"]) .fan-zone .supporter-live-actions a {
+  background: #e8f1eb;
+  color: #153b2b;
+  border-color: #abc4b3;
+}
+html:not([data-theme="dark"]) .fan-zone .supporter-live-actions a:hover {
+  background: #d5e7db;
+}
+.fan-zone .supporter-live-actions a:focus-visible {
+  outline: 3px solid #70a887;
+  outline-offset: 3px;
+}

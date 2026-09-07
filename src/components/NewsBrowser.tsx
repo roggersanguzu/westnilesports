@@ -40,7 +40,7 @@ export default function NewsBrowser({section, initialType="all", initialQuery=""
     return `${text} ${item.source}`.toLowerCase().includes(query.toLowerCase().trim());
   }),[items,section,type,query]);
   return <section className="news-browser">
-    <nav className="news-filter-nav" aria-label="News categories">{filters.map(filter=><Link key={filter} aria-current={type===filter?"page":undefined} href={`/${section}?${new URLSearchParams({type:filter,...(sport?{sport}:{}),...(query?{q:query}:{})})}`}>{filter==="all"?"All reports":filter}</Link>)}<Link href="/sources/man-chocho">Man Chocho source desk <ArrowUpRight size={14}/></Link></nav>
+    <nav className="news-filter-nav" aria-label="News categories">{filters.map(filter=><Link key={filter} aria-current={type===filter?"page":undefined} href={`/${section}?${new URLSearchParams({type:filter,...(sport?{sport}:{}),...(query?{q:query}:{})})}`}>{filter==="all"?"All reports":filter}</Link>)}</nav>
     <label className="news-search">Find a club, district or topic<input value={query} onChange={event=>{setQuery(event.target.value);setLimit(16);}} placeholder="Onduparaka, Lia FC, Arua, Lira…" type="search"/></label>
     <p>Read source summaries here on West Nile Sports. Transfer reports may include unconfirmed claims.</p>
     {loading?<div className="match-loader" role="status"><span className="match-loader-orbit" aria-hidden="true"><Radio/></span><b>Loading Uganda reporting…</b></div>:<>

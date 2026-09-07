@@ -4,7 +4,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "",
     "/latest",
-    "/sources/man-chocho",
     "/local",
     "/competitions",
     "/tables",
