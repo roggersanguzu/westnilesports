@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element, react/no-unescaped-entities */
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +16,10 @@ import { Article } from "@/models/Article";
 import { ContentEntry } from "@/models/ContentEntry";
 import { Match } from "@/models/Match";
 import { optimizedMediaUrl } from "@/lib/media";
+import {VenueGuide,venueGuides} from "@/components/SectionDestinations";
+import {fanFeatures} from "@/lib/fanFeatures";
+import {supportedNewsSports} from "@/lib/newsLinks";
+import NewsBrowser from "@/components/NewsBrowser";
 import FanFeature from "@/components/FanFeature";
 import UgandaClubProfile from "@/components/UgandaClubProfile";
 import UgandaSportDesk from "@/components/UgandaSportDesk";
@@ -259,13 +263,15 @@ export async function generateMetadata({
   };
 }
 export default async function DetailPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ section: string; slug: string }>;
+  searchParams: Promise<{sport?:string}>;
 }) {
   const { section, slug } = await params;
-  if (section === "newswire") return <NewswirePage slug={slug} />;
-  if (section === "fan-zone") return <FanFeature slug={slug} />;
+  if (section === "newswire") return <NewswirePage slug={slug} sport={(await searchParams).sport} />;
+  if (section === "fan-zone") { if(!Object.hasOwn(fanFeatures,slug))notFound();return <FanFeature key={slug} slug={slug as keyof typeof fanFeatures} />; }
+  if(section === "venues"){if(!Object.hasOwn(venueGuides,slug))notFound();return <VenueGuide slug={slug as keyof typeof venueGuides}/>;}
   if (section === "teams") {
     const teamContent = await findContent("TEAM", slug);
     const editorial = teamContent ? { title:teamContent.title, summary:teamContent.summary, eyebrow:teamContent.eyebrow, content:teamContent.content, facts:teamContent.facts, imageUrl:teamContent.image?.url } : null;
@@ -276,6 +282,7 @@ export default async function DetailPage({
   if (section === "competitions") return <CompetitionPage slug={slug} />;
   const article = section === "stories" ? await findArticle(slug) : null;
   const local = storyData[slug];
+  if(!article&&!local)notFound();
   const title = article?.title || local?.title || titleFrom(slug);
   const author = article?.author as unknown as { name?: string } | undefined;
   const image = article?.media?.[0]?.url || local?.image;
@@ -342,8 +349,8 @@ export default async function DetailPage({
   );
 }
 
-async function NewswirePage({slug}:{slug:string}) {
-  const payload=await getLocalNews();
+async function NewswirePage({slug,sport}:{slug:string;sport?:string}) {
+  const payload=await getLocalNews(sport && supportedNewsSports.includes(sport)?sport:undefined);
   const item=payload.items.find((entry)=>entry.id===slug) as LocalNewsItem|undefined;
   if(!item)return <main className="article-page"><DetailNav section="latest"/><article><span>UGANDA SPORTS NEWSWIRE</span><h1>Update no longer available</h1><p className="standfirst">This syndicated record is no longer present in the publisher's current feed. West Nile Sports does not invent or retain an unverified copy.</p><Related category="Uganda sport"/></article></main>;
   const published=item.publishedAt&&!Number.isNaN(Date.parse(item.publishedAt))?new Date(item.publishedAt).toLocaleString("en-UG",{dateStyle:"long",timeStyle:"short"}):"Latest published update";
@@ -353,7 +360,7 @@ async function CompetitionPage({ slug }: { slug: string }) {
   const stored = await findContent("COMPETITION", slug);
   const fallback = competitionData[slug] || { title: titleFrom(slug), scope: "Competition centre", image: "/images/community-sport.jpg", summary: `Verified schedules, results and analysis for ${titleFrom(slug)}.`, facts: ["Official fixture monitoring", "Confirmed results and standings", "Newsroom analysis"], focus: ["Latest competition news", "Fixtures and results", "Teams and players to follow"] };
   const competition = stored ? { title: stored.title, scope: stored.eyebrow || fallback.scope, image: stored.image?.url || fallback.image, summary: stored.summary, facts: stored.facts?.length ? stored.facts : fallback.facts, focus: stored.related?.map((item) => item.label).filter(Boolean) as string[] || fallback.focus } : fallback;
-  return <main className="context-page competition-detail"><DetailNav section="competitions"/><header><img src={competition.image} alt=""/><div><span>{competition.scope}</span><h1>{competition.title}</h1><p>{competition.summary}</p></div></header><section><div className="competition-facts">{competition.facts.map((fact) => <span key={fact}><Trophy/><b>{fact}</b></span>)}</div><div className="context-block"><h2>Coverage focus</h2><div className="context-stories">{competition.focus.map((item, index) => <Link href={`/latest?competition=${slug}`} key={item}><b>0{index + 1}</b><span>{item}<small>West Nile Sports competition desk</small></span><ArrowRight/></Link>)}</div></div></section></main>;
+  return <main className="context-page competition-detail"><DetailNav section="competitions"/><header><img src={competition.image} alt=""/><div><span>{competition.scope}</span><h1>{competition.title}</h1><p>{competition.summary}</p></div></header><section><div className="competition-facts">{competition.facts.map((fact) => <span key={fact}><Trophy/><b>{fact}</b></span>)}</div><NewsBrowser section="latest" initialQuery={competition.title}/><div className="context-block"><h2>Coverage focus</h2><div className="context-stories">{competition.focus.map((item, index) => <Link href={`/latest?q=${encodeURIComponent(competition.title)}&type=${["all","analysis","transfers"][index%3]}`} key={item}><b>0{index + 1}</b><span>{item}<small>West Nile Sports competition desk</small></span><ArrowRight/></Link>)}</div></div></section></main>;
 }
 function DetailNav({ section }: { section: string }) {
   return (
@@ -380,11 +387,11 @@ function Related({ category }: { category: string }) {
           "The next fixtures to follow",
           "Analysis from the sports desk",
         ].map((title, i) => (
-          <Link href="/latest" key={title}>
+          <Link href={["/scores?view=results","/scores?view=fixtures","/latest?type=analysis"][i]} key={title}>
             <b>0{i + 1}</b>
             <span>
               {title}
-              <small>Updated today</small>
+              <small>{["Final scores and result records","Upcoming match schedule","Tactical reads and explainers"][i]}</small>
             </span>
             <ArrowRight />
           </Link>
@@ -451,7 +458,7 @@ async function SportPage({ slug }: { slug: string }) {
           <h2>Latest {titleFrom(slug)}</h2>
           <div className="context-stories">
             {sport.stories.map((s, i) => (
-              <Link href="/latest" key={s}>
+              <Link href={`/latest?sport=${titleFrom(slug)}&type=${["all","analysis","transfers"][i%3]}`} key={s}>
                 <b>0{i + 1}</b>
                 <span>
                   {s}

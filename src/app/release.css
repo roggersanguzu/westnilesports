@@ -1,5 +1,5 @@
 .home-page { display:flex; flex-direction:column; }
-.home-page > .fan-zone { order:80; }
+.home-page > .fan-zone { order:0; }
 .home-page > .newsletter { order:90; }
 .home-page > .footer { order:100; }
 

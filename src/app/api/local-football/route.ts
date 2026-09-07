@@ -42,7 +42,7 @@ export async function GET(request:NextRequest){
       const score=text(row.match(/score\.php[^>]*>([\s\S]*?)<\/a>/i)?.[1]||"");
       if(teams.length<2)return null;
       const venueText=text(row.match(/<td[^>]*class=["'][^"']*venue[^"']*["'][^>]*>([\s\S]*?)<\/td>/i)?.[1]||"");
-      const startsAt=kickoff(currentDate,venueText);const now=Date.now();const status=score?"FINAL":startsAt&&startsAt.getTime()<=now&&startsAt.getTime()+3*60*60*1000>=now?"LIVE":startsAt&&startsAt.getTime()>now?"UPCOMING":startsAt?"RESULT PENDING":"SCHEDULED";
+      const startsAt=kickoff(currentDate,venueText);const now=Date.now();const status=score?"FINAL":startsAt&&startsAt.getTime()>now?"UPCOMING":startsAt?"RESULT PENDING":"SCHEDULED";
       const clock=venueText.match(/\b\d{1,2}:\d{2}\b/)?.[0]||"";const venue=venueText.replace(/\b\d{1,2}:\d{2}\b\s*,?/,"").trim();
       return{id:row.match(/(?:score\.php\?s=|fixture\.php\?f=)(\d+)/i)?.[1]||`${competition.id}-${teams.join("-")}-${currentDate}`,home:teams[0],away:teams[1],score:score||null,date:currentDate,startsAt:startsAt?.toISOString()||null,clock,venue,status,league:competition.name,sourceUrl:`${base}/${view==="fixtures"?"tournament_fixtures":"tournament_scores"}.php?t=${competition.sourceId}`};
     }).filter(match=>match!==null).sort((a,b)=>view==="fixtures"?(Date.parse(a.startsAt||"")||0)-(Date.parse(b.startsAt||"")||0):(Date.parse(b.startsAt||"")||0)-(Date.parse(a.startsAt||"")||0)).slice(0,40);

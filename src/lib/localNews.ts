@@ -46,6 +46,8 @@ const idFor = (url: string) => createHash("sha1").update(url).digest("hex").slic
 const clip = (value:string, length=300) => value.length <= length ? value : `${value.slice(0,length).replace(/\s+\S*$/, "")}…`;
 
 const sources = [
+  { source:"FUFA", sport:"Uganda football", url:"https://www.fufa.co.ug/?s=west+nile&feed=rss", type:"rss" },
+  { source:"Kawowo Sports", sport:"Club football", url:"https://kawowo.com/tag/onduparaka-fc/feed/", type:"rss" },
   { source:"FUFA", sport:"Uganda football", url:"https://www.fufa.co.ug/feed/", type:"rss" },
   { source:"Kawowo Sports", sport:"Uganda sport", url:"https://kawowo.com/feed/", type:"rss" },
   { source:"KCCA FC", sport:"Club football", url:"https://www.kccafc.co.ug/news", type:"page" },
@@ -59,9 +61,10 @@ const sources = [
   { source:"Uganda Olympic Committee", sport:"Uganda multi-sport", url:"https://nocuganda.org/feed/", type:"rss" },
 ] as const;
 
-export async function getLocalNews() {
+export async function getLocalNews(sport?: string) {
+  const selectedSources = sport ? [...sources.filter(s => s.sport.toLowerCase() === sport.toLowerCase() || (sport === "Football" && /football/i.test(s.sport))), { source: "Kawowo Sports", sport, url: `https://kawowo.com/category/${sport.toLowerCase()}/feed/`, type: "rss" }] : sources;
   const checkedAt = new Date().toISOString();
-  const settled = await Promise.allSettled(sources.map(async (source) => {
+  const settled = await Promise.allSettled(selectedSources.map(async (source) => {
     const started = Date.now();
     const response = await fetch(source.url, {
       next: { revalidate:900 }, signal:AbortSignal.timeout(9000),
@@ -73,7 +76,7 @@ export async function getLocalNews() {
       ? [...body.matchAll(/<item[^>]*>([\s\S]*?)<\/item>/gi)].slice(0,10).map((match) => {
           const url = tag(match[1], "link");
           return { id:idFor(url), source:source.source, sport:source.sport, title:tag(match[1], "title"), excerpt:clip(tag(match[1], "description")), url, publishedAt:tag(match[1], "pubDate") };
-        }).filter((item) => item.title && item.url)
+        }).filter((item) => item.title && /^https?:\/\//i.test(item.url))
       : [...body.matchAll(/<a[^>]+href=["']([^"']*\/news\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map((match) => {
           const url = new URL(match[1], source.url).toString();
           return { id:idFor(url), source:source.source, sport:source.sport, title:cleanFeedText(match[2]).slice(0,160), excerpt:`Official ${source.sport.toLowerCase()} update from ${source.source}.`, url, publishedAt:"" };
@@ -82,9 +85,9 @@ export async function getLocalNews() {
   }));
   const health = settled.map((result,index) => result.status === "fulfilled"
     ? { source:result.value.source.source, sport:result.value.source.sport, status:"available", items:result.value.items.length, responseMs:result.value.responseMs }
-    : { source:sources[index].source, sport:sources[index].sport, status:"unavailable", items:0 });
+    : { source:selectedSources[index].source, sport:selectedSources[index].sport, status:"unavailable", items:0 });
   const items: LocalNewsItem[] = [];
   settled.forEach((result) => { if (result.status === "fulfilled") items.push(...result.value.items); });
   items.sort((a,b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
-  return { items:items.slice(0,60), health, checkedAt, mode:"uganda-local-priority" };
+  return { items:items.filter((item,index,array)=>array.findIndex(other=>other.url===item.url)===index).slice(0,120), health, checkedAt, mode:"uganda-local-priority" };
 }

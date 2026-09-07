@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable react-hooks/set-state-in-effect */
+import { newsHref } from "@/lib/newsLinks";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -42,6 +43,7 @@ type Row = {
   points: string;
 };
 type NewsItem = {
+  id: string;
   source: string;
   sport: string;
   title: string;
@@ -57,9 +59,10 @@ const defaults: Competition[] = [
   { id: "west-nile-fourth", name: "West Nile Fourth Division", tier: "Fourth division", season: "2025/26", district: "West Nile", available: true },
   { id: "arua-fifth", name: "Arua City Fifth Division", tier: "District fifth division", season: "2025/26", district: "Arua City", available: true },
 ];
-const tabs = ["summary", "news", "results", "fixtures", "standings", "transfers", "odds"];
+const tabs = ["summary", "live", "news", "results", "fixtures", "standings", "transfers", "odds"];
 
-export default function LocalLeagueCentre({ initialLeague = "big-league", initialTab = "summary" }: { initialLeague?: string; initialTab?: string }) {
+export default function LocalLeagueCentre({ initialLeague = "big-league", initialTab = "summary", initialMatch, initialTeam }: { initialLeague?: string; initialTab?: string; initialMatch?: string; initialTeam?:string }) {
+  const [selectedMatch,setSelectedMatch]=useState(initialMatch||"");
   const [tab, setTab] = useState(initialTab);
   const [league, setLeague] = useState(initialLeague);
   const [competitions, setCompetitions] = useState(defaults);
@@ -75,7 +78,7 @@ export default function LocalLeagueCentre({ initialLeague = "big-league", initia
     setLoading(true);
     setMessage("");
     if (["news", "transfers"].includes(tab)) {
-      fetch("/api/local-news")
+      fetch("/api/local-news?sport=Football")
         .then((response) => response.json())
         .then((data) => setNews(data.items || []))
         .catch(() => setMessage("The Uganda football news desk is temporarily unavailable."))
@@ -86,12 +89,12 @@ export default function LocalLeagueCentre({ initialLeague = "big-league", initia
       setLoading(false);
       return;
     }
-    const view = tab === "standings" ? "standings" : tab === "fixtures" ? "fixtures" : "results";
+    const view = tab === "standings" ? "standings" : ["fixtures", "live"].includes(tab) ? "fixtures" : "results";
     fetch(`/api/local-football?league=${encodeURIComponent(league)}&view=${view}`)
       .then((response) => response.json())
       .then((data) => {
         setCompetitions(data.competitions || defaults);
-        setMatches(data.matches || []);
+        setMatches(tab === "live" ? (data.matches || []).filter((match: Match) => match.status === "LIVE") : data.matches || []);
         setRows(data.rows || []);
         setMessage(data.message || "");
         setSourceUrl(data.source?.url || "");
@@ -101,6 +104,7 @@ export default function LocalLeagueCentre({ initialLeague = "big-league", initia
       .finally(() => setLoading(false));
   }, [league, tab]);
 
+  const teamMatches = initialTeam ? matches.filter(item=>`${item.home} ${item.away}`.toLowerCase().includes(initialTeam.toLowerCase().replace(/ fc$/,""))) : matches;
   const active = competitions.find((item) => item.id === league) || competitions[0];
   const transferNews = news.filter((item) => /transfer|sign|join|contract|squad/i.test(item.title));
 
@@ -177,11 +181,11 @@ export default function LocalLeagueCentre({ initialLeague = "big-league", initia
       ) : tab === "news" ? (
         <div className="world-news local-news-grid">
           {news.slice(0, 9).map((item) => (
-            <a href={item.url} target="_blank" rel="noreferrer" key={item.url}>
+            <a href={newsHref(item)} key={item.url}>
               <span>{item.sport} · {item.source}</span>
               <h3>{item.title}</h3>
               <p>{item.excerpt}</p>
-              <b>Open original report <ExternalLink /></b>
+              <b>Read source summary <ExternalLink /></b>
             </a>
           ))}
           {!news.length && <Empty message={message} />}
@@ -189,11 +193,11 @@ export default function LocalLeagueCentre({ initialLeague = "big-league", initia
       ) : tab === "transfers" ? (
         transferNews.length ? <div className="world-news local-news-grid">
           {transferNews.slice(0, 9).map((item) => (
-            <a href={item.url} target="_blank" rel="noreferrer" key={item.url}>
-              <span>Verified transfer watch · {item.source}</span>
+            <a href={newsHref(item)} key={item.url}>
+              <span>Transfer reports · {item.source}</span>
               <h3>{item.title}</h3>
               <p>{item.excerpt}</p>
-              <b>Open original report <ExternalLink /></b>
+              <b>Read source summary <ExternalLink /></b>
             </a>
           ))}
         </div> : <Empty message="No verified transfer item is currently available. Club announcements and FUFA registrations will appear here after publication." />
@@ -205,15 +209,16 @@ export default function LocalLeagueCentre({ initialLeague = "big-league", initia
         </div>
       ) : (
         <div className="fixture-grid local-fixtures">
-          {matches.map((item) => (
-            <a href={item.sourceUrl} target="_blank" rel="noreferrer" key={item.id}>
+          {teamMatches.map((item) => (
+            <button className="fixture-record" aria-expanded={selectedMatch===item.id} onClick={()=>setSelectedMatch(selectedMatch===item.id?"":item.id)} key={item.id}>
               <span>{item.league} · {item.status}</span>
               <h3>{item.home}<b>{item.score || "v"}</b>{item.away}</h3>
               <p><CalendarDays />{item.date || "Competition record"}</p>
-              <small>Uganda Football · open published record</small>
-            </a>
+              <small>Uganda Football - match details</small>
+              {selectedMatch===item.id&&<span className="fixture-expanded">{item.home} v {item.away}: {item.status}. {item.score?`Published score: ${item.score}.`:"No final score has been published."} Competition: {item.league}. Date: {item.date||"Awaiting confirmation"}.</span>}
+            </button>
           ))}
-          {!matches.length && <Empty message={message} />}
+          {!teamMatches.length && <Empty message={message} />}
         </div>
       )}
     </section>

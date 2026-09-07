@@ -1,0 +1,57 @@
+import {test,expect} from "@playwright/test";
+
+test("supporter destinations have distinct tools and following persists",async({page})=>{
+  await page.goto("/fan-zone");
+  await expect(page.locator(".fan-destination-grid>a")).toHaveCount(6);
+  const routes=["following","hot-takes","predictions","referee-ratings","voice","badges"];
+  const titles=new Set<string>();
+  for(const route of routes){await page.goto(`/fan-zone/${route}`);await expect(page.locator("h1")).toBeVisible();titles.add(await page.locator("h1").innerText());}
+  expect(titles.size).toBe(6);
+  await page.goto("/fan-zone/following");
+  const club=page.getByRole("button",{name:/Onduparaka FC/});await club.click();await expect(club).toHaveAttribute("aria-pressed","true");
+  await page.reload();await expect(page.getByRole("button",{name:/Onduparaka FC/})).toHaveAttribute("aria-pressed","true");
+  await page.goto("/fan-zone/badges");await expect(page.getByText("Reached on this device",{exact:true})).toBeVisible();
+});
+
+test("news categories filter records and keep reading inside the site",async({page})=>{
+  await page.route("**/api/local-news*",route=>route.fulfill({json:{health:[{status:"available"}],items:[
+    {id:"one",title:"Analysis: midfield decisions",sport:"Football",source:"Test desk",url:"https://example.org/one",publishedAt:"2026-09-01"},
+    {id:"two",title:"Club signs a new player",sport:"Football",source:"Test desk",url:"https://example.org/two",publishedAt:"2026-09-02"},
+    {id:"three",title:"Opinion: investing in youth",sport:"Football",source:"Test desk",url:"https://example.org/three",publishedAt:"2026-09-03"},
+  ]}}));
+  await page.route("**/api/articles*",route=>route.fulfill({json:{articles:[]}}));
+  for(const [type,title] of [["analysis","Analysis: midfield decisions"],["transfers","Club signs a new player"],["opinion","Opinion: investing in youth"]]){
+    await page.goto(`/latest?type=${type}`);const cards=page.locator(".news-report-grid>a");await expect(cards).toHaveCount(1);await expect(cards.first()).toContainText(title);await expect(cards.first()).toHaveAttribute("href",/^\/newswire\//);
+  }
+});
+
+test("league directory, scores and venue links open different destinations",async({page})=>{
+  await page.goto("/competitions");await expect(page.locator(".league-directory>a")).toHaveCount(5);
+  const titles=new Set<string>();for(const route of ["/competitions?league=big-league","/competitions?league=west-nile-regional","/scores?view=fixtures","/scores?view=results","/scores?view=live"]){await page.goto(route);titles.add(await page.locator("h1").innerText());}expect(titles.size).toBe(5);
+  await page.goto("/venues");await expect(page.locator(".venue-feature img")).toBeVisible();
+  for(const slug of ["namboole","matchday-checklist","away-day-planner"]){await page.goto(`/venues/${slug}`);await expect(page.locator(".guide-steps article")).toHaveCount(4);}
+});
+
+test("homepage restores supporter section and reveals match cards in batches",async({page})=>{
+  await page.route("**/api/live",route=>route.fulfill({contentType:"text/event-stream",body:"event: matches\ndata: []\n\n"}));
+  await page.route("**/api/local-football*",route=>route.fulfill({json:{matches:Array.from({length:20},(_,i)=>({id:String(i),league:"Uganda Premier League",home:`Home ${i}`,away:`Away ${i}`,status:"UPCOMING",date:"8 Sep 2026",sourceUrl:"https://example.org"})),rows:[]}}));
+  await page.goto("/");await expect(page.locator(".match-grid>.score-card")).toHaveCount(16);await page.getByRole("button",{name:"Show more",exact:true}).click();await expect(page.locator(".match-grid>.score-card")).toHaveCount(20);
+  expect(await page.locator("#features").evaluate(node=>node.compareDocumentPosition(document.querySelector("#latest")!)&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+  await page.locator("#features").screenshot({path:"test-results/supporter-desktop.png"});
+});
+
+test("mobile supporter tool fits the viewport",async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto("/fan-zone/predictions");await expect(page.getByLabel("Home goals")).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+  await page.screenshot({path:"test-results/predictions-mobile.png",fullPage:true});
+});
+
+test("voice recorder produces a preview and downloadable recording",async({page})=>{
+  await page.goto("/fan-zone/voice");
+  await page.getByRole("button",{name:"Record reaction",exact:true}).click();
+  await expect(page.locator(".real-recorder h2")).toHaveText(/00:0[1-9]/);
+  await page.getByRole("button",{name:"Stop recording",exact:true}).click();
+  await expect(page.locator("audio")).toHaveAttribute("src",/^blob:/);
+  await expect(page.getByRole("link",{name:"Download my reaction"})).toHaveAttribute("download",/^west-nile-reaction\./);
+  await expect(page.getByRole("status")).toContainText("has not been uploaded");
+});

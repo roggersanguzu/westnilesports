@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { connectMongo } from "@/lib/mongodb";
 import { ContentEntry } from "@/models/ContentEntry";
 import { Article } from "@/models/Article";
 import { optimizedMediaUrl } from "@/lib/media";
+import {FanHub,CompetitionDirectory,VenueDirectory} from "@/components/SectionDestinations";
+import NewsBrowser from "@/components/NewsBrowser";
 import LocalLeagueCentre from "@/components/LocalLeagueCentre";
 import UgandaClubDirectory from "@/components/UgandaClubDirectory";
 
@@ -70,10 +72,10 @@ const policy: Record<string, string[]> = {
   "editorial-policy": ["Reports distinguish confirmed facts from comment. Anonymous sourcing requires a clear public-interest reason and editorial review.", "Material errors are corrected promptly. Sponsored work is labelled and does not determine newsroom conclusions."],
 };
 
-export default async function SectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ league?: string; view?: string }> }) {
+export default async function SectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ league?: string; view?: string; type?: string; q?: string; sport?: string; team?:string }> }) {
   const { section } = await params;
   if (section === "international") redirect("/competitions");
-  const { league, view } = await searchParams;
+  const { league, view, type, q, sport, team } = await searchParams;
   type StoredSection = { eyebrow?: string; title: string; summary: string; image?: {url?:string} };
   let stored: StoredSection | null = null;
   let publishedCards: Card[] = [];
@@ -85,13 +87,18 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
       publishedCards = articles.map((article) => ({label:article.category,title:article.title,summary:article.summary,href:`/stories/${article.slug}`,image:optimizedMediaUrl(article.media?.[0]?.url || "/images/community-sport.jpg",720)}));
     }
   } catch {}
+  if(!copy[section]&&!stored)notFound();
   const fallback = copy[section] ?? ["West Nile Sports", section.replaceAll("-", " "), "Focused reporting and practical information from the West Nile Sports newsroom."];
-  const [eyebrow, title, intro] = stored ? [stored.eyebrow || fallback[0], stored.title, stored.summary] : fallback;
+  const newsCopy:Record<string,[string,string,string]>={breaking:["NEWS AS IT DEVELOPS","Breaking news","Developing stories labelled as breaking by the newsroom or source. Only matching reports appear here."],analysis:["BEYOND THE SCORELINE","Analysis & explainers","Reporting that looks at tactics, decisions and the wider game. This desk contains analysis-labelled coverage."],opinion:["A POINT OF VIEW","Opinion","Comment and opinion from named sources. Views are distinct from match reports and confirmed results."],transfers:["THE TRANSFER DESK","Moves. Contracts. New chapters.","Follow signings and squad movement. A report is not a confirmed registration; check the status in each source summary."]};
+  const leagueNames:Record<string,string>={"uganda-premier-league":"Uganda Premier League","big-league":"FUFA Big League","west-nile-regional":"West Nile Regional League","west-nile-fourth":"West Nile Fourth Division","arua-fifth":"District Fifth Divisions"};
+  const matchCopy:Record<string,[string,string,string]>={live:["MATCH CENTRE","Live now","Follow active match records. A scheduled kickoff alone does not confirm that a match is live."],fixtures:["PLAN YOUR MATCHDAY","Upcoming fixtures","Published schedules for the next matchday. Select a match to open its details here."],results:["AFTER THE FINAL WHISTLE","Results & scorecards","Final scores and published match records. Select a result for its details."]};
+  const tailored = (section==="scores" ? matchCopy[view||"results"] : section==="competitions"&&league ? ["COMPETITION DESK",leagueNames[league]||league.replaceAll("-"," "),"Fixtures, results and standings for this competition."] : undefined) || newsCopy[type||""] || (sport ? [sport.toUpperCase()+" DESK",sport+" reporting","A dedicated view of Uganda "+sport.toLowerCase()+" coverage."] : q ? ["YOUR COVERAGE SEARCH",q,"Reports matching "+q+" from the region and Uganda’s sporting community."] : fallback);
+  const [eyebrow, title, intro] = stored ? [stored.eyebrow || fallback[0], stored.title, stored.summary] : tailored;
   const cards = publishedCards.length ? publishedCards : section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
   return <main className="section-landing">
     <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span><div id="preference-slot" aria-label="Theme and language controls" /></nav>
     <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : section === "clubs" ? "/images/west-nile-football-hero-v2.png" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
-    {section === "clubs" ? <UgandaClubDirectory /> : ["competitions", "scores", "tables"].includes(section) ? <LocalLeagueCentre initialLeague={league} initialTab={section === "tables" ? "standings" : section === "scores" && ["fixtures", "results", "standings"].includes(view || "") ? view : section === "scores" ? "results" : "summary"} /> : policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
+    {["latest", "local", "trending", "grassroots"].includes(section) ? <NewsBrowser key={`${section}-${type}-${q}-${sport}`} section={section} initialType={type} initialQuery={q} sport={sport} /> : section === "fan-zone" ? <FanHub/> : section === "venues" ? <VenueDirectory/> : section === "competitions" && !league ? <CompetitionDirectory/> : section === "clubs" ? <UgandaClubDirectory /> : ["competitions", "scores", "tables"].includes(section) ? <LocalLeagueCentre key={`${league}-${view}-${section}`} initialLeague={league} initialTeam={team} initialTab={section === "tables" ? "standings" : section === "scores" && ["live", "fixtures", "results", "standings"].includes(view || "") ? view : section === "scores" ? "results" : "summary"} /> : policy[section] ? <article className="section-policy">{policy[section].map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
       <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div><Image src={card.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}
     {section === "venues" && <aside className="section-note"><MapPin /> Venue details are checked with organisers before matchday. Confirm late access changes with the host club.</aside>}
   </main>;

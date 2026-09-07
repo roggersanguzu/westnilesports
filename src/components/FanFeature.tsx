@@ -1,132 +1,22 @@
 "use client";
-import { useState } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {
-  Award,
-  CheckCircle2,
-  Flame,
-  Mic2,
-  ShieldCheck,
-  ThumbsUp,
-  Users,
-} from "lucide-react";
-const features = {
-  "hot-takes": {
-    label: "LIVE DEBATE",
-    title: "Hot Take Battles",
-    intro:
-      "Two arguments. One supporter verdict. Vote on the strongest case or submit your own match opinion.",
-    icon: Flame,
-  },
-  voice: {
-    label: "SUPPORTER AUDIO",
-    title: "Fan Voice",
-    intro:
-      "Record a short reaction and bring the sound of West Nile supporters into the match conversation.",
-    icon: Mic2,
-  },
-  badges: {
-    label: "SUPPORTER REWARDS",
-    title: "Loyalty Badges",
-    intro:
-      "Build a verified record of support through match follows, predictions, community contributions and club milestones.",
-    icon: Award,
-  },
-};
-export default function FanFeature({ slug }: { slug: string }) {
-  const item = features[slug as keyof typeof features] || features["hot-takes"];
-  const Icon = item.icon;
-  const [votes, setVotes] = useState([128, 104]);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [recording, setRecording] = useState(false);
-  return (
-    <main className="feature-page">
-      <header>
-        <span>
-          <Icon />
-          {item.label}
-        </span>
-        <h1>{item.title}</h1>
-        <p>{item.intro}</p>
-        <div>
-          <Users />
-          Supporter activity updates live
-        </div>
-      </header>
-      {slug === "hot-takes" && (
-        <section className="battle">
-          <div className="battle-head">
-            <span>ONDU VS PAIDHA · LIVE</span>
-            <b>Which side makes the stronger case?</b>
-          </div>
-          <div className="battle-grid">
-            {[
-              "Onduparaka's control in midfield will decide this match.",
-              "Paidha's pace on the break is the biggest threat on the pitch.",
-            ].map((take, i) => (
-              <article className={selected === i ? "chosen" : ""} key={take}>
-                <i>{i === 0 ? "JM" : "AK"}</i>
-                <span>SUPPORTER TAKE 0{i + 1}</span>
-                <h2>{take}</h2>
-                <p>Submitted during the second half · Verified member</p>
-                <button
-                  disabled={selected !== null}
-                  onClick={() => {
-                    setSelected(i);
-                    setVotes((v) => v.map((n, x) => (x === i ? n + 1 : n)));
-                  }}
-                >
-                  <ThumbsUp />
-                  {selected === i ? "Vote recorded" : `Vote · ${votes[i]}`}
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-      {slug === "voice" && (
-        <section className="voice-studio">
-          <Mic2 />
-          <h2>
-            {recording ? "Recording your reaction" : "Ready when you are"}
-          </h2>
-          <p>
-            Voice reactions are limited to 10 seconds and enter moderation
-            before publication.
-          </p>
-          <button onClick={() => setRecording(!recording)}>
-            {recording ? "Stop recording" : "Start recording"}
-          </button>
-        </section>
-      )}
-      {slug === "badges" && (
-        <section className="badge-grid">
-          {[
-            ["Derby Regular", "Follow three regional derbies"],
-            ["West Nile Super Fan", "Complete ten supporter actions"],
-            ["Grassroots Champion", "Follow five school competitions"],
-          ].map(([name, detail], i) => (
-            <article key={name}>
-              <span>
-                {i === 0 ? (
-                  <ShieldCheck />
-                ) : i === 1 ? (
-                  <Award />
-                ) : (
-                  <CheckCircle2 />
-                )}
-              </span>
-              <h2>{name}</h2>
-              <p>{detail}</p>
-              <b>{i === 0 ? "2 of 3" : "0% complete"}</b>
-            </article>
-          ))}
-        </section>
-      )}
-      <footer>
-        <Link href="/fan-zone">Explore all supporter features</Link>
-        <Link href="/join">Create a free account</Link>
-      </footer>
-    </main>
-  );
+import {Award,ArrowRight,Mic} from "lucide-react";
+import {fanFeatures} from "@/lib/fanFeatures";
+const clubs=["Onduparaka FC","Paidha Black Angels","Calvary FC","Lia FC","Arua Hill","Nebbi Central"];
+const initial={teams:[] as string[],take:"",stance:"Invest in youth",match:"",home:"",away:"",referee:"",rating:"3",notes:""};
+export default function FanFeature({slug}:{slug:keyof typeof fanFeatures}){
+ const item=fanFeatures[slug];
+ const [book,setBook]=useState(initial),[ready,setReady]=useState(false),[message,setMessage]=useState("");
+ const [recording,setRecording]=useState(false),[audio,setAudio]=useState(""),[seconds,setSeconds]=useState(0),[extension,setExtension]=useState("webm");
+ const recorder=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),audioUrl=useRef("");
+ const timer=useRef<ReturnType<typeof setInterval>|null>(null),mounted=useRef(true);
+ useEffect(()=>{mounted.current=true;try{const saved=JSON.parse(localStorage.getItem("wns-supporter-notebook")||"null");if(saved&&typeof saved==="object")setBook({...initial,...Object.fromEntries(Object.entries(saved).filter(([key,value])=>key in initial&&(key==="teams"?Array.isArray(value)&&value.every(v=>typeof v==="string"):typeof value==="string")))});}catch{}setReady(true);return()=>{mounted.current=false;if(recorder.current?.state==="recording")recorder.current.stop();stream.current?.getTracks().forEach(t=>t.stop());if(timer.current)clearInterval(timer.current);if(audioUrl.current)URL.revokeObjectURL(audioUrl.current);};},[]);
+ const save=(next=book)=>{try{localStorage.setItem("wns-supporter-notebook",JSON.stringify(next));setMessage("Saved on this device.");}catch{setMessage("Your browser could not save this notebook. Check storage permissions.");}};
+ const update=(field:keyof typeof initial,value:string)=>setBook(current=>({...current,[field]:value}));
+ const start=async()=>{setMessage("");try{if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")throw Error("Audio recording is not supported in this browser.");const microphone=await navigator.mediaDevices.getUserMedia({audio:true});if(!mounted.current){microphone.getTracks().forEach(t=>t.stop());return;}stream.current=microphone;const capture=new MediaRecorder(microphone);recorder.current=capture;const chunks:BlobPart[]=[];capture.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};capture.onstop=()=>{microphone.getTracks().forEach(t=>t.stop());if(timer.current)clearInterval(timer.current);if(!mounted.current)return;if(audioUrl.current)URL.revokeObjectURL(audioUrl.current);audioUrl.current=URL.createObjectURL(new Blob(chunks,{type:capture.mimeType}));setAudio(audioUrl.current);setExtension(capture.mimeType.includes("mp4")?"m4a":"webm");setRecording(false);setMessage("Ready to preview. Your audio has not been uploaded.");};capture.start();setSeconds(0);setRecording(true);let elapsed=0;timer.current=setInterval(()=>{elapsed++;setSeconds(elapsed);if(elapsed>=10&&capture.state==="recording")capture.stop();},1000);}catch(e){setMessage(e instanceof Error?e.message:"Microphone access failed.");stream.current?.getTracks().forEach(t=>t.stop());}};
+ return <main className="supporter-page"><nav className="desk-breadcrumb"><Link href="/">West Nile Sports</Link><span>/</span><Link href="/fan-zone">Fan zone</Link></nav><header className="desk-hero"><span>{item.label}</span><h1>{item.title}</h1><p>{item.intro}</p></header><nav className="news-filter-nav" aria-label="Supporter tools">{Object.entries(fanFeatures).map(([key,f])=><Link aria-current={slug===key?"page":undefined} href={`/fan-zone/${key}`} key={key}>{f.title}</Link>)}</nav><div className="supporter-workspace"><section className="supporter-tool">
+ {!ready?<p role="status">Opening your notebook...</p>:slug==="following"?<><h2>Your colours. Your clubs.</h2><div className="follow-clubs">{clubs.map((club,index)=><button aria-pressed={book.teams.includes(club)} key={club} onClick={()=>{const next={...book,teams:book.teams.includes(club)?book.teams.filter(t=>t!==club):[...book.teams,club]};setBook(next);save(next);}}><i>{String(index+1).padStart(2,"0")}</i><b>{club}</b><span>{book.teams.includes(club)?"Following":"Follow +"}</span></button>)}</div>{book.teams.map(team=><Link className="supporter-coverage" key={team} href={`/local?q=${encodeURIComponent(team.replace(/ FC$/,""))}`}>{team} reporting <ArrowRight size={16}/></Link>)}</>:slug==="hot-takes"?<form onSubmit={e=>{e.preventDefault();save();}}><span>THIS WEEK’S DISCUSSION PROMPT</span><h2>Build from the academy or recruit experience?</h2><p>Where should a regional club put its next investment? Explain your choice with examples.</p><div className="stance-options">{["Invest in youth","Recruit experience"].map(stance=><button type="button" aria-pressed={book.stance===stance} onClick={()=>update("stance",stance)} key={stance}>{stance}</button>)}</div><label>Your argument<textarea required minLength={20} maxLength={2000} value={book.take} onChange={e=>update("take",e.target.value)}/></label><button type="submit">Save my argument</button></form>:slug==="predictions"?<form onSubmit={e=>{e.preventDefault();save();}}><h2>Call it before kickoff.</h2><Link href="/scores?view=fixtures">Browse upcoming fixtures <ArrowRight size={15}/></Link><label>Match<input required maxLength={160} value={book.match} onChange={e=>update("match",e.target.value)} placeholder="Home team v away team"/></label><div className="prediction-score"><label>Home goals<input required type="number" min="0" max="99" value={book.home} onChange={e=>update("home",e.target.value)}/></label><span>:</span><label>Away goals<input required type="number" min="0" max="99" value={book.away} onChange={e=>update("away",e.target.value)}/></label></div><button type="submit">Save prediction</button></form>:slug==="referee-ratings"?<form onSubmit={e=>{e.preventDefault();save();}}><h2>Review the decisions.</h2><label>Match and referee<input required maxLength={160} value={book.referee} onChange={e=>update("referee",e.target.value)}/></label><label>Overall consistency: {book.rating} / 5<input type="range" min="1" max="5" value={book.rating} onChange={e=>update("rating",e.target.value)}/></label><label>What did you observe?<textarea required minLength={10} maxLength={1500} value={book.notes} onChange={e=>update("notes",e.target.value)} placeholder="Describe specific decisions respectfully..."/></label><button type="submit">Save private review</button></form>:slug==="voice"?<div className="real-recorder"><div className={recording?"recording-disc active":"recording-disc"}><Mic size={40}/></div><h2>{recording?`00:${String(seconds).padStart(2,"0")}`:"Your voice belongs here."}</h2><p>Ten seconds. One reaction. Audio stays on your device until you choose to share it.</p><button onClick={()=>recording?recorder.current?.stop():void start()}>{recording?"Stop recording":"Record reaction"}</button>{audio&&<><audio controls src={audio}/><a download={`west-nile-reaction.${extension}`} href={audio}>Download my reaction</a></>}</div>:<div className="earned-badges">{[["Club follower",book.teams.length>0,"Follow your first club","following"],["A considered voice",book.take.length>=20,"Save an argument","hot-takes"],["Before the whistle",Boolean(book.match&&book.home&&book.away),"Save a prediction","predictions"]].map(([title,earned,description,route])=><article key={String(title)} className={earned?"earned":""}><Award size={42}/><h2>{title}</h2><p>{description}</p><b>{earned?"Reached on this device":"Not reached yet"}</b><Link href={`/fan-zone/${route}`}>{earned?"Open activity":"Get started"} <ArrowRight size={15}/></Link></article>)}</div>}
+ <p className="save-status" role="status">{message}</p></section><aside className="supporter-aside"><span>YOUR MATCHDAY SPACE</span><h2>Follow it.<br/><em>Discuss it.</em></h2><p>Your notebook is private and saved in this browser. It does not publish community votes, reviews or predictions.</p><Link href="/scores?view=fixtures">Plan your next match <ArrowRight size={15}/></Link><Link href="/local">Read regional reporting <ArrowRight size={15}/></Link><Link href="/contact">Send a newsroom contribution <ArrowRight size={15}/></Link></aside></div></main>;
 }

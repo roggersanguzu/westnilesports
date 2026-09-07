@@ -3,6 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import {newsHref} from "@/lib/newsLinks";
 import { ArrowUpRight, Clock3, Radio, RefreshCw, ShieldCheck } from "lucide-react";
 
 type Item = { id:string;source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
@@ -47,13 +48,13 @@ export default function UgandaSportDesk({ sport }: { sport:string }) {
 
   const load = () => {
     setLoading(true);
-    fetch("/api/local-news", { cache:"no-store" }).then((response) => response.json()).then((data) => {
+    fetch(`/api/local-news?sport=${encodeURIComponent(sport.charAt(0).toUpperCase()+sport.slice(1))}`, { cache:"no-store" }).then((response) => response.json()).then((data) => {
       setItems(data.items || []);
       setHealth(data.health || []);
       setCheckedAt(data.checkedAt || "");
-    }).finally(() => setLoading(false));
+    }).catch(() => { setItems([]); setHealth([]); }).finally(() => setLoading(false));
   };
-  useEffect(load, []);
+  useEffect(load, [sport]);
   const updates = useMemo(() => items.filter((item) => directSport(sport, item)).slice(0, 6), [items, sport]);
   const sources = deskSources[sport] || [];
   const online = health.filter((item) => item.status === "available" && directSport(sport, { ...item, id:"", title:"", excerpt:"", url:"", publishedAt:"" })).length;
@@ -62,8 +63,8 @@ export default function UgandaSportDesk({ sport }: { sport:string }) {
     <header><div><span>UGANDA {sport.toUpperCase()} DESK</span><h2>Published updates and official records</h2><p>Current headlines are refreshed from attributed Uganda sources. Results are linked to their publisher and missing local information is reserved for newsroom verification.</p></div><button onClick={load} disabled={loading}><RefreshCw className={loading ? "spin" : ""} />Refresh desk</button></header>
     <div className="sport-desk-telemetry"><span><Radio /><b>{online}</b> relevant sources online</span><span><Clock3 />{checkedAt ? `Checked ${new Date(checkedAt).toLocaleTimeString("en-UG", { hour:"2-digit", minute:"2-digit" })}` : "Checking sources"}</span><span><ShieldCheck />Attribution required</span></div>
     <div className="sport-desk-grid">
-      <div className="sport-desk-updates">{updates.map((item) => <Link href={`/newswire/${item.id}`} key={item.id}><span>{item.source}</span><h3>{item.title}</h3><p>{item.excerpt}</p><small>{item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleDateString("en-UG", { day:"numeric", month:"short", year:"numeric" }) : "Published source"}<ArrowUpRight /></small></Link>)}{!loading && !updates.length && <div className="sport-desk-empty"><ShieldCheck /><b>No current syndicated headline</b><p>Use the official records alongside this panel. A West Nile Sports editor can add verified local reporting from the dashboard.</p></div>}</div>
-      <aside><span>VERIFICATION NETWORK</span><h3>Published source desks</h3>{sources.map((source) => <Link href="/scores" key={source.url}><span><b>{source.name}</b><small>{source.label}</small></span><ArrowUpRight /></Link>)}</aside>
+      <div className="sport-desk-updates">{updates.map((item) => <Link href={newsHref(item)} key={item.id}><span>{item.source}</span><h3>{item.title}</h3><p>{item.excerpt}</p><small>{item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleDateString("en-UG", { day:"numeric", month:"short", year:"numeric" }) : "Published source"}<ArrowUpRight /></small></Link>)}{!loading && !updates.length && <div className="sport-desk-empty"><ShieldCheck /><b>No current syndicated headline</b><p>Use the official records alongside this panel. A West Nile Sports editor can add verified local reporting from the dashboard.</p></div>}</div>
+      <aside><span>VERIFICATION NETWORK</span><h3>Published source desks</h3>{sources.map((source) => <Link href={source.url} target="_blank" rel="noopener noreferrer" key={source.url}><span><b>{source.name}</b><small>{source.label}</small></span><ArrowUpRight /></Link>)}</aside>
     </div>
   </section>;
 }

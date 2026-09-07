@@ -2,13 +2,13 @@
 /* eslint-disable @next/next/no-html-link-for-pages, react/no-unescaped-entities */
 
 import Image from "next/image";
+import {newsHref} from "@/lib/newsLinks";
 import { optimizedMediaUrl } from "@/lib/media";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Bell,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Clock3,
   Eye,
@@ -188,7 +188,10 @@ export default function Home() {
   const [openNav, setOpenNav] = useState("");
   const [hideScores, setHideScores] = useState(false);
   const [activeSport, setActiveSport] = useState("All");
-  const [scoreIndex, setScoreIndex] = useState(0);
+  const [scoreLimit, setScoreLimit] = useState(16);
+  const [matchesLoading, setMatchesLoading] = useState(true);
+  const [sportFeed, setSportFeed] = useState<{sport:string;items:FeedItem[];loading:boolean;error:boolean}>({sport:"All",items:[],loading:false,error:false});
+  const [sportRetry, setSportRetry] = useState(0);
   const [subscribed, setSubscribed] = useState(false);
   const [search, setSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -290,13 +293,24 @@ export default function Home() {
         const leagueId:Record<string,string>={"Uganda Premier League":"uganda-premier-league","FUFA Big League":"big-league","West Nile Regional League":"west-nile-regional","West Nile Fourth Division":"west-nile-fourth","Arua City Fifth Division":"arua-fifth","Maracha Fifth Division":"maracha-fifth"};
         return{id:`uganda-${item.id}`,sport:"Football",league:item.league,state:item.status,clock:[item.date,item.clock].filter(Boolean).join(" · ")||"Published competition record",home:item.home,away:item.away,a:item.home.slice(0,2).toUpperCase(),b:item.away.slice(0,2).toUpperCase(),sa:scores[0]||"",sb:scores[1]||"",source:"Uganda Football",href:`/scores?league=${leagueId[item.league]||"big-league"}`};
       });
-      setMatches(current=>{const newsroom=current.filter(item=>!item.id.startsWith("uganda-"));return[...newsroom,...localSourceMatches.filter((item,index,array)=>array.findIndex(other=>other.id===item.id)===index).slice(0,36)]});
+      setMatches(current=>{const newsroom=current.filter(item=>!item.id.startsWith("uganda-"));return[...newsroom,...localSourceMatches.filter((item,index,array)=>array.findIndex(other=>other.id===item.id)===index)]});
       if(tableResponse?.rows)setHomeStandings(tableResponse.rows.slice(0,5));
+      setMatchesLoading(false);
     };
     refresh();
     const timer=window.setInterval(refresh,15*60*1000);
     return()=>window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (activeSport === "All" || activeSport === "Football") return;
+    const controller = new AbortController();
+    fetch(`/api/local-news?sport=${encodeURIComponent(activeSport)}`, {signal:controller.signal})
+      .then(response => { if (!response.ok) throw new Error("Feed unavailable"); return response.json(); })
+      .then(data => setSportFeed({sport:activeSport,items:data.items || [],loading:false,error:!data.health?.some((source:{status:string})=>source.status==="available")}))
+      .catch(() => { if (!controller.signal.aborted) setSportFeed({sport:activeSport,items:[],loading:false,error:true}); });
+    return () => controller.abort();
+  }, [activeSport, sportRetry]);
 
   const visible = useMemo(
     () =>
@@ -305,6 +319,10 @@ export default function Home() {
         : matches.filter((m) => m.sport === activeSport),
     [activeSport, matches],
   );
+  const isSportFeed = activeSport !== "All" && activeSport !== "Football";
+  const scoreLoading = isSportFeed ? sportFeed.sport !== activeSport || sportFeed.loading : matchesLoading;
+  const sportReports = isSportFeed && sportFeed.sport === activeSport ? sportFeed.items : [];
+  const cardCount = visible.length + sportReports.length;
   const liveSportCounts = useMemo(() => externalNews.reduce<Record<string, number>>((counts, item) => {
     const sport = item.sport.toLowerCase();
     const key = sport.includes("formula") ? "motorsport" : sport.includes("uganda") ? "football" : sport;
@@ -326,7 +344,6 @@ export default function Home() {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 2600);
   };
-  const communityMatch = matches[0];
 
   return (
     <main className="home-page">
@@ -381,6 +398,8 @@ export default function Home() {
                 <a href="/latest?type=breaking">Breaking news</a>
                 <a href="/latest?type=analysis">Analysis</a>
                 <a href="/latest?type=opinion">Opinion</a>
+                <a href="/latest?type=transfers">Transfer reports</a>
+                <a href="/sources/man-chocho">Man Chocho</a>
               </div>
             </div>
             <div className={`nav-item local-nav ${openNav === "local" ? "expanded" : ""}`}>
@@ -394,6 +413,8 @@ export default function Home() {
                 <a href="/sports/volleyball">Volleyball</a>
                 <a href="/sports/basketball">Basketball</a>
                 <a href="/sports/athletics">Athletics</a>
+                <a href="/sports/rugby">Rugby</a>
+                <a href="/sports/netball">Netball</a>
                 <a href="/sports/hockey">Hockey</a>
                 <a href="/sports/tennis">Tennis</a>
                 <a href="/grassroots">Schools and grassroots</a>
@@ -435,7 +456,10 @@ export default function Home() {
               <button className="submenu-toggle" onClick={() => setOpenNav(openNav === "fans" ? "" : "fans")} aria-label="Toggle fan-zone links" aria-expanded={openNav === "fans"}><ChevronDown /></button>
               <div className="mega right">
                 <b>Take part</b>
+                <a href="/fan-zone/following">Follow your clubs</a>
                 <a href="/fan-zone/hot-takes">Hot takes</a>
+                <a href="/fan-zone/voice">Fan Voice</a>
+                <a href="/fan-zone/badges">Loyalty badges</a>
                 <a href="/fan-zone/predictions">Predictions</a>
                 <a href="/fan-zone/referee-ratings">Referee ratings</a>
                 <a href="/venues">Venue guides</a>
@@ -507,10 +531,12 @@ export default function Home() {
             {["All", "Football", "Volleyball", "Basketball", "Rugby", "Netball", "Hockey", "Tennis", "Athletics"].map(
               (s) => (
                 <button
+                  aria-pressed={activeSport === s}
                   className={activeSport === s ? "active" : ""}
                   onClick={() => {
                     setActiveSport(s);
-                    setScoreIndex(0);
+                    setScoreLimit(16);
+                    if(s !== activeSport && s !== "All" && s !== "Football") setSportFeed({sport:s,items:[],loading:true,error:false});
                   }}
                   key={s}
                 >
@@ -519,31 +545,11 @@ export default function Home() {
               ),
             )}
           </div>
-          <div>
-            <button
-              onClick={() => setScoreIndex(Math.max(0, scoreIndex - 1))}
-              aria-label="Previous matches"
-            >
-              <ChevronLeft />
-            </button>
-            <button
-              onClick={() =>
-                setScoreIndex(
-                  Math.min(Math.max(0, visible.length - 1), scoreIndex + 1),
-                )
-              }
-              aria-label="Next matches"
-            >
-              <ChevronRight />
-            </button>
-          </div>
         </div>
-        <div className="score-viewport inner">
-          <div
-            className="score-scroll"
-            style={{ transform: `translateX(-${scoreIndex * 292}px)` }}
-          >
-            {visible.map((s, i) => (
+        <div className="score-viewport inner" aria-busy={scoreLoading}>
+          {scoreLoading && <div className="match-loader" role="status"><span className="match-loader-orbit" aria-hidden="true"><Radio size={22}/></span><span><b>Loading Uganda {activeSport === "All" ? "sport" : activeSport.toLowerCase()}</b><small>Checking fixtures and published reports?</small></span></div>}
+          <div className="score-scroll match-grid">
+            {visible.slice(0, scoreLimit).map((s, i) => (
               <a className="score-card" href={s.href||`/matches/${s.id}`} key={s.id}>
                 <div className="score-meta">
                   <span>{s.league}</span>
@@ -576,10 +582,77 @@ export default function Home() {
                 </footer>
               </a>
             ))}
-            {visible.length === 0 && <div className="score-empty"><Radio/><span><b>Live match feed is waiting for verified data</b><small>Fixtures will appear automatically when a licensed provider or newsroom editor publishes them.</small></span></div>}
+            {!scoreLoading && sportReports.slice(0, Math.max(0, scoreLimit-visible.length)).map(report => <a className="score-card sport-report" key={report.id} href={newsHref(report)}>
+              <div className="score-meta"><span>Uganda ? {activeSport}</span><b>REPORT</b></div>
+              <h3>{hideScores ? `${activeSport} report ? reveal scores to read the headline` : readableFeedText(report.title)}</h3>
+              <footer><Clock3 size={13}/>{report.publishedAt && !Number.isNaN(Date.parse(report.publishedAt)) ? new Date(report.publishedAt).toLocaleDateString("en-UG",{day:"numeric",month:"short",year:"numeric"}) : "Published report"}<span>{report.source}</span><ArrowRight size={14}/></footer>
+            </a>)}
+            {!scoreLoading && cardCount === 0 && <div className="score-empty"><Radio/><span><b>{isSportFeed && sportFeed.error ? "Uganda sources are temporarily unavailable" : "No published records available yet"}</b><small>Check back for Uganda fixtures and reports.</small>{isSportFeed && <button onClick={()=>{setSportFeed(current=>({...current,loading:true}));setSportRetry(current=>current+1);}}>Try again</button>}</span></div>}
+          </div>
+          {!scoreLoading && cardCount > 0 && <div className="match-pagination"><span>Showing {Math.min(scoreLimit,cardCount)} of {cardCount} records</span>{cardCount > scoreLimit && <button onClick={()=>setScoreLimit(current=>current+16)}>Show more <ChevronDown size={16}/></button>}{scoreLimit > 16 && <button onClick={()=>setScoreLimit(16)}>Show fewer</button>}</div>}
+        </div>
+      </section>
+
+      <section className="fan-zone" id="features">
+        <div className="inner fan-inner">
+          <div className="fan-copy">
+            <span className="eyebrow">
+              <Sparkles size={14} /> BUILT FOR SUPPORTERS
+            </span>
+            <h2>
+              Follow it.
+              <br />
+              <em>Discuss it.</em>
+            </h2>
+            <p>Join the conversation around every match and every team.</p>
+            <div className="feature-list">
+              <a href="/fan-zone/hot-takes">
+                <span>
+                  <Flame />
+                </span>
+                <section>
+                  <b>Hot Take Battles</b>
+                  <small>Build and save your argument.</small>
+                </section>
+                <ArrowRight />
+              </a>
+              <a href="/fan-zone/voice">
+                <span>
+                  <Headphones />
+                </span>
+                <section>
+                  <b>Fan Voice</b>
+                  <small>
+                    Record a short reaction after the final whistle.
+                  </small>
+                </section>
+                <ArrowRight />
+              </a>
+              <a href="/fan-zone/badges">
+                <span>
+                  <ShieldCheck />
+                </span>
+                <section>
+                  <b>Loyalty Badges</b>
+                  <small>
+                    Follow your club and build your supporter record.
+                  </small>
+                </section>
+                <ArrowRight />
+              </a>
+            </div>
+            <a href="/fan-zone" className="gold-btn">
+              Visit the fan zone <ArrowRight size={17} />
+            </a>
+          </div>
+          <div className="live-panel supporter-panel">
+            <header><span><Radio/> YOUR SUPPORTER SPACE</span><b>SIX WAYS TO TAKE PART</b></header>
+            <div className="community-panel-intro"><span>THE GAME DOES NOT END AT FULL TIME.</span><h3>Your club.<br/>Your call.<br/><em>Your voice.</em></h3><p>Keep your favourites, matchday predictions and reactions together in your own supporter notebook.</p></div>
+            <div className="supporter-live-actions"><a href="/fan-zone/following">Follow your clubs <ArrowRight/></a><a href="/fan-zone/hot-takes">Join the discussion <ArrowRight/></a><a href="/fan-zone/voice">Record your reaction <Mic2/></a><a href="/fan-zone/predictions">Make a prediction <ArrowRight/></a></div>
           </div>
         </div>
       </section>
+
 
       <section className="latest inner" id="latest" data-reveal>
         <div className="section-title">
@@ -750,105 +823,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="fan-zone" id="features" data-reveal>
-        <div className="inner fan-inner">
-          <div className="fan-copy">
-            <span className="eyebrow">
-              <Sparkles size={14} /> BUILT FOR SUPPORTERS
-            </span>
-            <h2>
-              Follow it.
-              <br />
-              <em>Discuss it.</em>
-            </h2>
-            <p>Join the conversation around every match and every team.</p>
-            <div className="feature-list">
-              <a href="/fan-zone/hot-takes">
-                <span>
-                  <Flame />
-                </span>
-                <section>
-                  <b>Hot Take Battles</b>
-                  <small>Make your case and let supporters vote.</small>
-                </section>
-                <ArrowRight />
-              </a>
-              <a href="/fan-zone/voice">
-                <span>
-                  <Headphones />
-                </span>
-                <section>
-                  <b>Fan Voice</b>
-                  <small>
-                    Record a short reaction after the final whistle.
-                  </small>
-                </section>
-                <ArrowRight />
-              </a>
-              <a href="/fan-zone/badges">
-                <span>
-                  <ShieldCheck />
-                </span>
-                <section>
-                  <b>Loyalty Badges</b>
-                  <small>
-                    Follow your club and build your supporter record.
-                  </small>
-                </section>
-                <ArrowRight />
-              </a>
-            </div>
-            <a href="/fan-zone" className="gold-btn">
-              Visit the fan zone <ArrowRight size={17} />
-            </a>
-          </div>
-          <div className="live-panel">
-            <header>
-              <span>
-                <Radio /> LIVE COMMUNITY
-              </span>
-              <b>{matches.length ? `${matches.length} matches tracked` : "Waiting for a verified match"}</b>
-            </header>
-            <div className="live-score">
-              <small>{communityMatch ? `${communityMatch.league} · ${communityMatch.clock}` : "Live community opens with the next verified match"}</small>
-              {communityMatch?<div><span><i className="team-logo t0">{communityMatch.a}</i>{communityMatch.home}</span><strong>{communityMatch.sa||"–"} <i /> {communityMatch.sb||"–"}</strong><span><i className="team-logo t2">{communityMatch.b}</i>{communityMatch.away}</span></div>:<div className="community-standby"><Radio/><span><b>Next verified match</b>Reactions open when the newsroom publishes a fixture.</span></div>}
-            </div>
-            <div className="momentum">
-              <span>MATCH MOMENTUM</span>
-              <svg viewBox="0 0 300 80">
-                <path d="M0 56 C40 60,45 35,75 42 S115 70,145 35 S190 48,215 25 S258 45,300 14" />
-                <line x1="0" y1="64" x2="300" y2="64" />
-              </svg>
-            </div>
-            <div className="reaction">
-              <button onClick={() => inform("Your reaction was added")}>
-                🔥 128
-              </button>
-              <button onClick={() => inform("Your reaction was added")}>
-                💚 96
-              </button>
-              <button onClick={() => inform("Your applause was added")}>
-                👏 74
-              </button>
-              <button
-                aria-label="Record voice reaction"
-                onClick={() => inform("Voice recorder is ready")}
-              >
-                <Mic2 />
-              </button>
-            </div>
-            <div className="comment">
-              <i>JM</i>
-              <p>
-                <b>Joel M.</b>
-                <br />
-                Verified match reactions will appear here when live coverage begins.
-              </p>
-              <small>Newsroom moderated</small>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section className="source-strip" data-reveal>
         <div className="inner">
