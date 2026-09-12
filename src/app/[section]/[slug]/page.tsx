@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element, react/no-unescaped-entities */
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -18,92 +18,14 @@ import { Match } from "@/models/Match";
 import { optimizedMediaUrl } from "@/lib/media";
 import {VenueGuide,venueGuides} from "@/components/SectionDestinations";
 import {fanFeatures} from "@/lib/fanFeatures";
-import {supportedNewsSports} from "@/lib/newsLinks";
+import {getArchivedNewsItem} from "@/lib/newsArchive";
 import NewsBrowser from "@/components/NewsBrowser";
 import FanFeature from "@/components/FanFeature";
 import UgandaClubProfile from "@/components/UgandaClubProfile";
 import UgandaSportDesk from "@/components/UgandaSportDesk";
-import { getLocalNews, type LocalNewsItem } from "@/lib/localNews";
+
 const titleFrom = (slug: string) =>
   slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase());
-const storyData: Record<
-  string,
-  {
-    category: string;
-    title: string;
-    summary: string;
-    image: string;
-    paragraphs: string[];
-    quote: string;
-  }
-> = {
-  "onduparaka-season-drive": {
-    category: "Local football",
-    title: "Onduparaka begin a new chapter with the region firmly behind them",
-    summary:
-      "The Caterpillars are building for the new campaign with renewed purpose, community backing and a clear route forward.",
-    image: "/images/football-report.jpg",
-    paragraphs: [
-      "Preparations for the new campaign have placed recruitment, player welfare and stronger community links at the centre of Onduparaka's plans.",
-      "Club officials want the new season to represent more than results. Their programme is designed to reconnect the senior team with schools, academies and supporters across Arua and the wider West Nile region.",
-      "The final squad and fixture information will be confirmed through official club and competition announcements. West Nile Sports will update this report when verified details are released.",
-    ],
-    quote:
-      "The strength of West Nile football has always come from the people who support it.",
-  },
-  "arua-volleyball-finals": {
-    category: "Volleyball",
-    title: "Arua City volleyball finals deliver a night to remember",
-    summary:
-      "Long rallies, full stands and a five set contest show why volleyball is growing quickly across West Nile.",
-    image: "/images/volleyball-report.jpg",
-    paragraphs: [
-      "The city finals brought together established players and a new generation of school talent in a competitive programme that continued into the evening.",
-      "Coaches praised the improved technical standard, particularly in service reception and defence. Organisers also highlighted the growing number of women's teams taking part.",
-      "Confirmed results, player awards and the next competition dates will be added after verification by tournament officials.",
-    ],
-    quote:
-      "Volleyball now has the audience and talent required to become one of the region's leading sports.",
-  },
-  "schools-athletics-future": {
-    category: "Athletics",
-    title: "School athletics is creating the region's next wave of champions",
-    summary:
-      "Coaches from Nebbi, Moyo and Yumbe explain how regular competition is uncovering exceptional young talent.",
-    image: "/images/west-nile-hero.png",
-    paragraphs: [
-      "School competitions remain one of the most important routes into organised athletics in West Nile.",
-      "Teachers and volunteer coaches are calling for consistent calendars, safer training spaces and better links between district events and national championships.",
-      "Our grassroots desk will maintain a verified calendar for trials, district meetings and championship events.",
-    ],
-    quote:
-      "Talent is widely distributed. Opportunity and consistent competition must follow it.",
-  },
-  "basketball-arua-falcons": {
-    category: "Basketball",
-    title: "Arua Falcons put youth development at the centre of their plan",
-    summary:
-      "The programme pairs league competition with coaching clinics for emerging players.",
-    image: "/images/basketball-report.jpg",
-    paragraphs: [
-      "The club's development plan combines regular training, mentorship and competitive minutes for younger players.",
-      "Basketball continues to gain ground in schools and community courts across Arua. Better coordination between clubs and schools could create a dependable pathway into national competition.",
-      "Schedules and registration information will be published when confirmed by organisers.",
-    ],
-    quote:
-      "Development works when young players can see a pathway from their first session to senior competition.",
-  },
-  "women-sport-west-nile": { category: "Women in sport", title: "The women changing the shape of sport in West Nile", summary: "Players, coaches and officials are opening stronger routes into competitive sport across the region.", image: "/images/volleyball-report.jpg", paragraphs: ["Women's teams are expanding the competitive calendar across football, volleyball, basketball and athletics.", "Coaches say consistent fixtures, safe facilities and visible leadership roles are essential to retaining talented players.", "Our newsroom will follow verified competitions and profile the people building lasting opportunities in every district."], quote: "A strong sporting region gives girls and women a clear place to compete, coach and lead." },
-  "district-football-pyramid": { category: "League guide", title: "How West Nile's district football pyramid works", summary: "A practical guide to the competitions connecting district clubs with Uganda's national football structure.", image: "/images/community-sport.jpg", paragraphs: ["The FUFA Big League is Uganda's second division, while regional competitions form the third level of the men's football pyramid.", "Fourth Division football sits below the regional level. District associations can organise fifth division competitions that give community clubs a formal route into the structure.", "West Nile Sports tracks published fixtures, results and tables for the Big League, West Nile Regional League, Fourth Division and each district fifth division. Where no official record is available, the competition remains clearly marked for newsroom verification."], quote: "Local football becomes stronger when every club can see the next step in the pathway." },
-  "international-weekend-guide": { category: "World sport", title: "The international sporting weekend", summary: "The major fixtures, broadcast windows and stories followed by supporters across West Nile.", image: "/images/football-report.jpg", paragraphs: ["The weekend programme brings together leading club football, basketball, rugby and motorsport events.", "Fixture times can change, so schedules are checked against official competitions and established publishers before publication.", "West Nile Sports adds local context, including African players, Ugandan interests and the conversations shaping supporter communities."], quote: "Global coverage is most useful when it is accurate, attributed and connected to the audience it serves." },
-  "regional-league-registration": { category: "Regional football", title: "West Nile Regional League registration opens", summary: "Clubs prepare their documentation, player lists and venue requirements for the new regional campaign.", image: "/images/community-sport.jpg", paragraphs: ["Participating clubs are expected to complete competition and player registration requirements before the published deadline.", "Team officials should use the formal organiser channels for fees, eligibility guidance and document submission.", "Confirmed dates and official notices will be reflected in the West Nile Sports competition centre."], quote: "Clear registration protects clubs, players and the integrity of the competition." },
-  "west-nile-football-new-season": { category: "Football", title: "West Nile clubs set priorities for the new season", summary: "Recruitment, preparation and youth development lead the agenda across the region.", image: "/images/football-report.jpg", paragraphs: ["Clubs are balancing immediate competition targets with the need to create reliable development structures.", "Pre-season programmes place fitness, squad depth and home support at the centre of preparations.", "West Nile Sports will track confirmed transfers, fixtures and official squad announcements."], quote: "A successful season is built through planning long before the opening whistle." },
-  "calvary-big-league": { category: "FUFA Big League", title: "Calvary prepare for the demands of the Big League", summary: "The club's campaign depends on home form, squad availability and disciplined performances away.", image: "/images/football-report.jpg", paragraphs: ["Calvary's technical staff are preparing the squad for a schedule that rewards consistency and recovery.", "Regional support provides an important advantage, but away results will remain central to the club's ambitions.", "Fixtures, results and table movement will be updated from official competition information."], quote: "Consistency across the full calendar separates promotion contenders from the chasing group." },
-  "school-championships": { category: "Schools sport", title: "Schools championship calendar puts development first", summary: "District competition gives young players a structured route to regional selection.", image: "/images/community-sport.jpg", paragraphs: ["Schools are coordinating preparation around academic schedules and district qualification events.", "Organisers have emphasised eligibility, safeguarding and accurate registration for every participant.", "Our grassroots desk will publish confirmed venues, dates and results as organisers release them."], quote: "School sport should combine serious competition with safety, learning and opportunity." },
-  "transfer-centre": { category: "Transfer centre", title: "West Nile transfer centre", summary: "Confirmed player movement, club announcements and squad registration in one responsible tracker.", image: "/images/football-report.jpg", paragraphs: ["Only completed transfers and attributable club statements are presented as confirmed.", "Negotiations and supporter claims remain clearly labelled until clubs or competition officials provide verification.", "The tracker covers regional clubs and West Nile players moving through Uganda's national game."], quote: "Accuracy matters more than speed when a report can affect a player's career." },
-  "west-nile-boxing-future": { category: "Boxing", title: "West Nile's young fighters prepare for the national stage", summary: "Local gyms are connecting disciplined training with safer routes into recognised competition.", image: "/images/boxing-report.jpg", paragraphs: ["Coaches are focusing on conditioning, technical fundamentals and responsible weight management.", "Access to sanctioned bouts and qualified officials remains vital for long-term athlete development.", "Verified cards and results will be published through the boxing desk."], quote: "Good boxing development begins with safety, discipline and qualified coaching." },
-  "northern-rally-preview": { category: "Motorsport", title: "Rally crews prepare for the demanding northern route", summary: "Crews, machines and spectator safety define the build-up to the next regional event.", image: "/images/motorsport-report.jpg", paragraphs: ["Teams are completing mechanical preparation and route planning ahead of competition.", "Spectators should use designated viewing areas and follow marshal instructions throughout the event.", "The motorsport desk will carry confirmed entries, stage information and official results."], quote: "The strongest rally weekend combines competition, organisation and spectator safety." },
-};
 const sportData: Record<
   string,
   {
@@ -236,8 +158,9 @@ export async function generateMetadata({
   const { section, slug } = await params;
   if (section === "competitions" && ["premier-league", "champions-league", "afcon"].includes(slug)) redirect("/competitions");
   const article = section === "stories" ? await findArticle(slug) : null;
-  const newswire = section === "newswire" ? (await getLocalNews()).items.find((item) => item.id === slug) : null;
-  const local = storyData[slug];
+  const newswire = section === "newswire" ? await getArchivedNewsItem(slug).catch(()=>null) : null;
+  const storyEntry = await findContent("STORY",slug);
+  const local = storyEntry ? {title:storyEntry.title,summary:storyEntry.summary,category:storyEntry.eyebrow||"Newsroom",image:storyEntry.image?.url,paragraphs:storyEntry.content||[],quote:""} : undefined;
   const competition = section === "competitions" ? competitionData[slug] : null;
   const clubName = section === "teams" ? await findUgandaClubName(slug) : null;
   const title = newswire?.title || article?.title || local?.title || competition?.title || clubName || titleFrom(slug);
@@ -270,7 +193,12 @@ export default async function DetailPage({
 }) {
   const { section, slug } = await params;
   if (section === "newswire") return <NewswirePage slug={slug} sport={(await searchParams).sport} />;
-  if (section === "fan-zone") { if(!Object.hasOwn(fanFeatures,slug))notFound();return <FanFeature key={slug} slug={slug as keyof typeof fanFeatures} />; }
+  if (section === "fan-zone") {
+    if(!Object.hasOwn(fanFeatures,slug))notFound();
+    await connectMongo();const entries=await ContentEntry.find({kind:"FEATURE",status:"PUBLISHED"}).lean();
+    const catalog=entries.map(entry=>({slug:String(entry.slug),title:String(entry.title),label:String(entry.eyebrow||""),intro:String(entry.summary),content:entry.content as string[],facts:entry.facts as string[]}));
+    return <FanFeature key={slug} slug={slug as keyof typeof fanFeatures} definition={catalog.find(entry=>entry.slug===slug)} catalog={catalog}/>;
+  }
   if(section === "venues"){if(!Object.hasOwn(venueGuides,slug))notFound();return <VenueGuide slug={slug as keyof typeof venueGuides}/>;}
   if (section === "teams") {
     const teamContent = await findContent("TEAM", slug);
@@ -281,7 +209,8 @@ export default async function DetailPage({
   if (section === "matches") return <MatchPage slug={slug} />;
   if (section === "competitions") return <CompetitionPage slug={slug} />;
   const article = section === "stories" ? await findArticle(slug) : null;
-  const local = storyData[slug];
+  const storyEntry = await findContent("STORY",slug);
+  const local = storyEntry ? {title:storyEntry.title,summary:storyEntry.summary,category:storyEntry.eyebrow||"Newsroom",image:storyEntry.image?.url,paragraphs:storyEntry.content||[],quote:""} : undefined;
   if(!article&&!local)notFound();
   const title = article?.title || local?.title || titleFrom(slug);
   const author = article?.author as unknown as { name?: string } | undefined;
@@ -349,13 +278,13 @@ export default async function DetailPage({
   );
 }
 
-async function NewswirePage({slug,sport}:{slug:string;sport?:string}) {
-  const payload=await getLocalNews(sport && supportedNewsSports.includes(sport)?sport:undefined);
-  const item=payload.items.find((entry)=>entry.id===slug) as LocalNewsItem|undefined;
-  if(!item)return <main className="article-page"><DetailNav section="latest"/><article><span>UGANDA SPORTS NEWSWIRE</span><h1>Update no longer available</h1><p className="standfirst">This syndicated record is no longer present in the publisher's current feed. West Nile Sports does not invent or retain an unverified copy.</p><Related category="Uganda sport"/></article></main>;
-  const published=item.publishedAt&&!Number.isNaN(Date.parse(item.publishedAt))?new Date(item.publishedAt).toLocaleString("en-UG",{dateStyle:"long",timeStyle:"short"}):"Latest published update";
-  return <main className="article-page newswire-article"><DetailNav section="latest"/><article><span>{item.sport}</span><h1>{item.title}</h1><div className="article-meta"><b>West Nile Sports source desk</b><small><Clock3/>{published}</small></div><div className="newswire-source-mark"><i>{item.source.split(/\s+/).map((word)=>word[0]).join("").slice(0,3)}</i><span><small>ATTRIBUTED PUBLISHER</small><b>{item.source}</b></span></div><p className="standfirst">{item.excerpt||`A current ${item.sport.toLowerCase()} update published by ${item.source}.`}</p><p>This card was created automatically from the publisher's public feed and cleaned for readability. West Nile Sports presents the headline and short source summary for discovery; reporting rights remain with the named publisher.</p><aside className="article-sources"><b>Source record</b><a href={item.url} target="_blank" rel="noreferrer">Read the complete report at {item.source}</a></aside><Related category={item.sport}/></article></main>;
+async function NewswirePage({slug}:{slug:string;sport?:string}) {
+  const item=await getArchivedNewsItem(slug);
+  if(!item)notFound();
+  const published=item.publishedAt?new Date(item.publishedAt).toLocaleString("en-UG",{dateStyle:"long",timeStyle:"short"}):"Publication date not supplied";
+  return <main className="article-page newswire-article"><DetailNav section="latest"/><article><span>{item.sport} / {item.format==="GUIDE"?"NEWSROOM GUIDE":item.format==="OPINION"?"EDITORIAL OPINION":"SOURCE REPORT"}</span><h1>{item.title}</h1><div className="article-meta"><b>{item.source}</b><small><Clock3/>{published}</small></div><p className="standfirst">{item.excerpt}</p>{item.content?.map((paragraph,index)=><p key={index}>{paragraph}</p>)}{item.url.startsWith("http")&&<details className="article-sources"><summary>Publisher attribution</summary><p>This summary is archived from {item.source}. Reporting rights remain with the publisher.</p><a href={item.url} target="_blank" rel="noreferrer">Original source record</a></details>}<Related category={item.sport}/></article></main>;
 }
+
 async function CompetitionPage({ slug }: { slug: string }) {
   const stored = await findContent("COMPETITION", slug);
   const fallback = competitionData[slug] || { title: titleFrom(slug), scope: "Competition centre", image: "/images/community-sport.jpg", summary: `Verified schedules, results and analysis for ${titleFrom(slug)}.`, facts: ["Official fixture monitoring", "Confirmed results and standings", "Newsroom analysis"], focus: ["Latest competition news", "Fixtures and results", "Teams and players to follow"] };

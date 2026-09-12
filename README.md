@@ -30,12 +30,24 @@ Use `.env.example` as the configuration reference. Keep real MongoDB, Cloudinary
 
 ```bash
 npm run lint
+npm run test:unit
 npx tsc --noEmit
 npm run build
+npm run test:e2e
 npm run stress
 ```
 
 The stress runner accepts `STRESS_BASE_URL`, `STRESS_REQUESTS` and `STRESS_CONCURRENCY`.
+
+The browser suite starts the production build on port 3120 and uses Google Chrome. It creates a uniquely named `wns_e2e_*` MongoDB database and removes that database afterwards; the configured database user must be allowed to create and drop this test database. Run `npm run build` before the suite. Test session tokens and screenshots stay in the git-ignored `test-results` directory.
+
+## Deployment
+
+Configure the values from `.env.example` in the hosting provider, using the public HTTPS domain for `NEXT_PUBLIC_APP_URL`, a strong `AUTH_SECRET`, and production MongoDB and Cloudinary credentials. Keep secrets out of Git. Use `npm ci`, `npm run build`, and `npm start` on a Node.js host, or use the included Vercel configuration. Configure `CRON_SECRET` for the scheduled source jobs.
+
+For a fresh database, run `node scripts/seed-database.cjs` from an environment with the deployment credentials. This inserts missing newsroom definitions and labelled editorial guides without replacing existing edits, then imports available source reports. Verify `/api/health` returns `ready` and `connected` on the deployed domain, then check account login, publishing and media uploads there.
+
+The supplied official logo is `public/images/official-logo-source.png`. The leopard favicon derivative supplies browser, Apple touch and manifest icons. Homepage reporting combines newsroom and archived reports by publication date, newest first, and refreshes every minute. Draft newsroom reports receive their publication date when first published; ordinary edits preserve that date.
 
 ## Source policy
 

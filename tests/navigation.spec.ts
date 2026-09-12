@@ -1,4 +1,29 @@
 import {test,expect} from "@playwright/test";
+import {authenticate,cookie} from "./auth";
+test.beforeEach(async({context})=>{await authenticate(context);});
+
+test("deployment health and branded browser assets are available",async({request})=>{
+  const health=await request.get("/api/health");
+  expect(health.status()).toBe(200);
+  expect((await health.json()).database).toBe("connected");
+  for(const path of ["/favicon.ico","/favicon-32.png","/apple-icon.png","/icon-192.png","/icon-512.png","/images/official-logo-source.png"]){
+    const asset=await request.get(path);expect(asset.status(),path).toBe(200);expect(asset.headers()["content-type"]).toMatch(/^image\//);
+  }
+  const manifest=await request.get("/manifest.webmanifest");
+  expect((await manifest.json()).icons).toHaveLength(2);
+});
+
+test("homepage leads with the newest report across both sources and uses the official logo",async({page})=>{
+  await page.route("**/api/articles*",route=>route.fulfill({json:{articles:[{slug:"older",title:"Older newsroom story",summary:"Earlier coverage",category:"Football",publishedAt:"2026-09-01"}]}}));
+  await page.route("**/api/local-news*",route=>route.fulfill({json:{health:[],items:[{id:"newest",title:"Newest published report",excerpt:"Latest coverage",source:"West Nile Sports",sport:"Football",url:"/newswire/newest",publishedAt:"2026-09-12"}]}}));
+  await page.goto("/");
+  await expect(page.locator(".lead-story h3")).toHaveText("Newest published report");
+  expect(await page.locator("#latest").evaluate(node=>node.compareDocumentPosition(document.querySelector(".hero")!)&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+  await expect(page.locator(".official-logo").first()).toHaveAttribute("src",/official-logo-source/);
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+  await page.screenshot({path:"test-results/homepage-mobile.png",fullPage:true});
+});
 
 test("supporter destinations have distinct tools and following persists",async({page})=>{
   await page.goto("/fan-zone");
@@ -8,9 +33,9 @@ test("supporter destinations have distinct tools and following persists",async({
   for(const route of routes){await page.goto(`/fan-zone/${route}`);await expect(page.locator("h1")).toBeVisible();titles.add(await page.locator("h1").innerText());}
   expect(titles.size).toBe(6);
   await page.goto("/fan-zone/following");
-  const club=page.getByRole("button",{name:/Onduparaka FC/});await club.click();await expect(club).toHaveAttribute("aria-pressed","true");
+  const club=page.getByRole("button",{name:/Onduparaka FC/});if(await club.getAttribute("aria-pressed")!=="true")await club.click();await expect(club).toHaveAttribute("aria-pressed","true");
   await page.reload();await expect(page.getByRole("button",{name:/Onduparaka FC/})).toHaveAttribute("aria-pressed","true");
-  await page.goto("/fan-zone/badges");await expect(page.getByText("Reached on this device",{exact:true})).toBeVisible();
+  await page.goto("/fan-zone/badges");await expect(page.locator(".earned-badges article").filter({has:page.getByRole("heading",{name:"Club follower",exact:true})}).getByText("Reached on your account",{exact:true})).toBeVisible();
 });
 
 test("news categories filter records and keep reading inside the site",async({page})=>{
@@ -36,7 +61,7 @@ test("homepage restores supporter section and reveals match cards in batches",as
   await page.route("**/api/live",route=>route.fulfill({contentType:"text/event-stream",body:"event: matches\ndata: []\n\n"}));
   await page.route("**/api/local-football*",route=>route.fulfill({json:{matches:Array.from({length:20},(_,i)=>({id:String(i),league:"Uganda Premier League",home:`Home ${i}`,away:`Away ${i}`,status:"UPCOMING",date:"8 Sep 2026",sourceUrl:"https://example.org"})),rows:[]}}));
   await page.goto("/");await expect(page.locator(".match-grid>.score-card")).toHaveCount(16);await page.getByRole("button",{name:"Show more",exact:true}).click();await expect(page.locator(".match-grid>.score-card")).toHaveCount(20);
-  expect(await page.locator("#features").evaluate(node=>node.compareDocumentPosition(document.querySelector("#latest")!)&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+  expect(await page.locator("#latest").evaluate(node=>node.compareDocumentPosition(document.querySelector("#features")!)&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
   await page.locator("#features").screenshot({path:"test-results/supporter-desktop.png"});
 });
 
@@ -46,7 +71,7 @@ test("mobile supporter tool fits the viewport",async({page})=>{
   await page.screenshot({path:"test-results/predictions-mobile.png",fullPage:true});
 });
 
-test("voice recorder produces a preview and downloadable recording",async({page})=>{
+test("voice recorder produces a database recording visible only to its owner and admins",async({page,request})=>{
   await page.goto("/fan-zone/voice");
   await page.getByRole("button",{name:"Record reaction",exact:true}).click();
   await expect(page.locator(".real-recorder h2")).toHaveText(/00:0[1-9]/);
@@ -54,4 +79,11 @@ test("voice recorder produces a preview and downloadable recording",async({page}
   await expect(page.locator("audio")).toHaveAttribute("src",/^blob:/);
   await expect(page.getByRole("link",{name:"Download my reaction"})).toHaveAttribute("download",/^west-nile-reaction\./);
   await expect(page.getByRole("status")).toContainText("has not been uploaded");
+  const upload=page.waitForResponse(response=>response.url().endsWith("/api/supporter/audio")&&response.request().method()==="POST");
+  await page.getByRole("button",{name:"Submit recording",exact:true}).click();
+  expect((await upload).status()).toBe(201);
+  await expect(page.getByRole("status")).toContainText("saved in the database");
+  const state=await request.get("/api/supporter",{headers:{cookie:cookie()}});const recording=(await state.json()).history.find((item:{kind:string})=>item.kind==="VOICE");expect(recording.audioUrl).toBeTruthy();
+  expect((await request.get(recording.audioUrl,{headers:{cookie:cookie("other")}})).status()).toBe(404);
+  expect((await request.get(recording.audioUrl,{headers:{cookie:cookie("admin")}})).status()).toBe(200);
 });

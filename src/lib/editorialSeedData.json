@@ -1,0 +1,808 @@
+{
+  "copy": {
+    "latest": [
+      "Newsroom",
+      "Latest reporting",
+      "The newest verified reports, match developments and original analysis from West Nile Sports."
+    ],
+    "local": [
+      "Our region",
+      "West Nile sport",
+      "Reporting from Arua, Nebbi, Moyo, Yumbe, Koboko, Adjumani, Maracha, Pakwach and Zombo."
+    ],
+    "competitions": [
+      "From the Big League to every district",
+      "West Nile league centre",
+      "Verified results, fixtures, tables and club movement across the football pyramid serving West Nile supporters."
+    ],
+    "scores": [
+      "Live match centre",
+      "Scores and fixtures",
+      "Verified local match events, upcoming fixtures and final results, arranged vertically for every screen."
+    ],
+    "tables": [
+      "Competition centre",
+      "Tables and standings",
+      "Current position, form and promotion races from the competitions followed across West Nile."
+    ],
+    "trending": [
+      "Most read",
+      "What West Nile is reading",
+      "The reports drawing the strongest verified readership across the publication today."
+    ],
+    "sports": [
+      "Every game matters",
+      "Explore every sport",
+      "One home for West Nile competitions, local athletes and Uganda's national sporting pathways."
+    ],
+    "clubs": [
+      "Uganda club directory",
+      "Clubs from every region",
+      "Search current teams across Uganda's national and regional football structure, with district, competition and squad records linked to their published sources."
+    ],
+    "fan-zone": [
+      "Built for supporters",
+      "The West Nile fan zone",
+      "A responsible, moderated space for predictions, reactions, club loyalty and supporter debate."
+    ],
+    "grassroots": [
+      "Future champions",
+      "Schools and grassroots",
+      "The teachers, coaches, academies and organisers creating the region's sporting future."
+    ],
+    "venues": [
+      "Matchday guide",
+      "Grounds across West Nile",
+      "Arrival guidance, facilities and supporter information for the venues at the heart of regional sport."
+    ],
+    "about": [
+      "Independent regional journalism",
+      "About West Nile Sports",
+      "A newsroom built to report every game with accuracy, context and respect for the communities involved."
+    ],
+    "contributors": [
+      "From every district",
+      "Contributor network",
+      "Join the photographers, reporters and analysts helping trusted West Nile sport reach a wider audience."
+    ],
+    "advertise": [
+      "Reach the region",
+      "Partnerships and advertising",
+      "Campaigns for organisations that want to support credible sport journalism and active local communities."
+    ],
+    "privacy": [
+      "Your information",
+      "Privacy policy",
+      "How we collect, protect and use account, newsletter and community participation data."
+    ],
+    "terms": [
+      "Using the platform",
+      "Terms of use",
+      "The rules that protect readers, contributors, clubs and the integrity of the community."
+    ],
+    "cookies": [
+      "Site preferences",
+      "Cookie policy",
+      "How session, language and theme preferences are stored to keep the service secure and useful."
+    ],
+    "editorial-policy": [
+      "Trust and accountability",
+      "Editorial policy",
+      "Our standards for sourcing, corrections, attribution, community media and advertising independence."
+    ]
+  },
+  "policy": {
+    "about": [
+      "West Nile Sports prioritises original local reporting and treats the region as a sporting community worthy of consistent, professional coverage.",
+      "Competition information is checked with clubs, district associations, organisers, venue reporters and FUFA competition records."
+    ],
+    "contributors": [
+      "Contributors can submit verified reports, original photographs and match information through a role-based newsroom account.",
+      "Every submission is reviewed before publication. Copyright, consent, safeguarding and source transparency are mandatory."
+    ],
+    "advertise": [
+      "Campaigns can align with sports and supporter interests without influencing editorial decisions.",
+      "Contact the partnerships desk for inventory, audience information and responsible sponsorship opportunities."
+    ],
+    "privacy": [
+      "We collect only the account and participation data needed for logins, preferences, moderation and personalised coverage.",
+      "Passwords are stored as secure hashes. We do not publish private contact information or sell supporter account data."
+    ],
+    "terms": [
+      "Users may not submit abuse, impersonation, unlawful material or media they do not have permission to share.",
+      "Editorial and moderation decisions may be reviewed to protect sporting participants and the wider community."
+    ],
+    "cookies": [
+      "Essential cookies maintain secure sessions. Local browser storage remembers theme and language choices.",
+      "Analytics and non-essential services should only be enabled with appropriate notice and consent."
+    ],
+    "editorial-policy": [
+      "Reports distinguish confirmed facts from comment. Anonymous sourcing requires a clear public-interest reason and editorial review.",
+      "Material errors are corrected promptly. Sponsored work is labelled and does not determine newsroom conclusions."
+    ]
+  },
+  "storyData": {
+    "onduparaka-season-drive": {
+      "category": "Local football",
+      "title": "Onduparaka begin a new chapter with the region firmly behind them",
+      "summary": "The Caterpillars are building for the new campaign with renewed purpose, community backing and a clear route forward.",
+      "image": "/images/football-report.jpg",
+      "paragraphs": [
+        "Preparations for the new campaign have placed recruitment, player welfare and stronger community links at the centre of Onduparaka's plans.",
+        "Club officials want the new season to represent more than results. Their programme is designed to reconnect the senior team with schools, academies and supporters across Arua and the wider West Nile region.",
+        "The final squad and fixture information will be confirmed through official club and competition announcements. West Nile Sports will update this report when verified details are released."
+      ],
+      "quote": "The strength of West Nile football has always come from the people who support it."
+    },
+    "arua-volleyball-finals": {
+      "category": "Volleyball",
+      "title": "Arua City volleyball finals deliver a night to remember",
+      "summary": "Long rallies, full stands and a five set contest show why volleyball is growing quickly across West Nile.",
+      "image": "/images/volleyball-report.jpg",
+      "paragraphs": [
+        "The city finals brought together established players and a new generation of school talent in a competitive programme that continued into the evening.",
+        "Coaches praised the improved technical standard, particularly in service reception and defence. Organisers also highlighted the growing number of women's teams taking part.",
+        "Confirmed results, player awards and the next competition dates will be added after verification by tournament officials."
+      ],
+      "quote": "Volleyball now has the audience and talent required to become one of the region's leading sports."
+    },
+    "schools-athletics-future": {
+      "category": "Athletics",
+      "title": "School athletics is creating the region's next wave of champions",
+      "summary": "Coaches from Nebbi, Moyo and Yumbe explain how regular competition is uncovering exceptional young talent.",
+      "image": "/images/west-nile-hero.png",
+      "paragraphs": [
+        "School competitions remain one of the most important routes into organised athletics in West Nile.",
+        "Teachers and volunteer coaches are calling for consistent calendars, safer training spaces and better links between district events and national championships.",
+        "Our grassroots desk will maintain a verified calendar for trials, district meetings and championship events."
+      ],
+      "quote": "Talent is widely distributed. Opportunity and consistent competition must follow it."
+    },
+    "basketball-arua-falcons": {
+      "category": "Basketball",
+      "title": "Arua Falcons put youth development at the centre of their plan",
+      "summary": "The programme pairs league competition with coaching clinics for emerging players.",
+      "image": "/images/basketball-report.jpg",
+      "paragraphs": [
+        "The club's development plan combines regular training, mentorship and competitive minutes for younger players.",
+        "Basketball continues to gain ground in schools and community courts across Arua. Better coordination between clubs and schools could create a dependable pathway into national competition.",
+        "Schedules and registration information will be published when confirmed by organisers."
+      ],
+      "quote": "Development works when young players can see a pathway from their first session to senior competition."
+    },
+    "women-sport-west-nile": {
+      "category": "Women in sport",
+      "title": "The women changing the shape of sport in West Nile",
+      "summary": "Players, coaches and officials are opening stronger routes into competitive sport across the region.",
+      "image": "/images/volleyball-report.jpg",
+      "paragraphs": [
+        "Women's teams are expanding the competitive calendar across football, volleyball, basketball and athletics.",
+        "Coaches say consistent fixtures, safe facilities and visible leadership roles are essential to retaining talented players.",
+        "Our newsroom will follow verified competitions and profile the people building lasting opportunities in every district."
+      ],
+      "quote": "A strong sporting region gives girls and women a clear place to compete, coach and lead."
+    },
+    "district-football-pyramid": {
+      "category": "League guide",
+      "title": "How West Nile's district football pyramid works",
+      "summary": "A practical guide to the competitions connecting district clubs with Uganda's national football structure.",
+      "image": "/images/community-sport.jpg",
+      "paragraphs": [
+        "The FUFA Big League is Uganda's second division, while regional competitions form the third level of the men's football pyramid.",
+        "Fourth Division football sits below the regional level. District associations can organise fifth division competitions that give community clubs a formal route into the structure.",
+        "West Nile Sports tracks published fixtures, results and tables for the Big League, West Nile Regional League, Fourth Division and each district fifth division. Where no official record is available, the competition remains clearly marked for newsroom verification."
+      ],
+      "quote": "Local football becomes stronger when every club can see the next step in the pathway."
+    },
+    "international-weekend-guide": {
+      "category": "World sport",
+      "title": "The international sporting weekend",
+      "summary": "The major fixtures, broadcast windows and stories followed by supporters across West Nile.",
+      "image": "/images/football-report.jpg",
+      "paragraphs": [
+        "The weekend programme brings together leading club football, basketball, rugby and motorsport events.",
+        "Fixture times can change, so schedules are checked against official competitions and established publishers before publication.",
+        "West Nile Sports adds local context, including African players, Ugandan interests and the conversations shaping supporter communities."
+      ],
+      "quote": "Global coverage is most useful when it is accurate, attributed and connected to the audience it serves."
+    },
+    "regional-league-registration": {
+      "category": "Regional football",
+      "title": "West Nile Regional League registration opens",
+      "summary": "Clubs prepare their documentation, player lists and venue requirements for the new regional campaign.",
+      "image": "/images/community-sport.jpg",
+      "paragraphs": [
+        "Participating clubs are expected to complete competition and player registration requirements before the published deadline.",
+        "Team officials should use the formal organiser channels for fees, eligibility guidance and document submission.",
+        "Confirmed dates and official notices will be reflected in the West Nile Sports competition centre."
+      ],
+      "quote": "Clear registration protects clubs, players and the integrity of the competition."
+    },
+    "west-nile-football-new-season": {
+      "category": "Football",
+      "title": "West Nile clubs set priorities for the new season",
+      "summary": "Recruitment, preparation and youth development lead the agenda across the region.",
+      "image": "/images/football-report.jpg",
+      "paragraphs": [
+        "Clubs are balancing immediate competition targets with the need to create reliable development structures.",
+        "Pre-season programmes place fitness, squad depth and home support at the centre of preparations.",
+        "West Nile Sports will track confirmed transfers, fixtures and official squad announcements."
+      ],
+      "quote": "A successful season is built through planning long before the opening whistle."
+    },
+    "calvary-big-league": {
+      "category": "FUFA Big League",
+      "title": "Calvary prepare for the demands of the Big League",
+      "summary": "The club's campaign depends on home form, squad availability and disciplined performances away.",
+      "image": "/images/football-report.jpg",
+      "paragraphs": [
+        "Calvary's technical staff are preparing the squad for a schedule that rewards consistency and recovery.",
+        "Regional support provides an important advantage, but away results will remain central to the club's ambitions.",
+        "Fixtures, results and table movement will be updated from official competition information."
+      ],
+      "quote": "Consistency across the full calendar separates promotion contenders from the chasing group."
+    },
+    "school-championships": {
+      "category": "Schools sport",
+      "title": "Schools championship calendar puts development first",
+      "summary": "District competition gives young players a structured route to regional selection.",
+      "image": "/images/community-sport.jpg",
+      "paragraphs": [
+        "Schools are coordinating preparation around academic schedules and district qualification events.",
+        "Organisers have emphasised eligibility, safeguarding and accurate registration for every participant.",
+        "Our grassroots desk will publish confirmed venues, dates and results as organisers release them."
+      ],
+      "quote": "School sport should combine serious competition with safety, learning and opportunity."
+    },
+    "transfer-centre": {
+      "category": "Transfer centre",
+      "title": "West Nile transfer centre",
+      "summary": "Confirmed player movement, club announcements and squad registration in one responsible tracker.",
+      "image": "/images/football-report.jpg",
+      "paragraphs": [
+        "Only completed transfers and attributable club statements are presented as confirmed.",
+        "Negotiations and supporter claims remain clearly labelled until clubs or competition officials provide verification.",
+        "The tracker covers regional clubs and West Nile players moving through Uganda's national game."
+      ],
+      "quote": "Accuracy matters more than speed when a report can affect a player's career."
+    },
+    "west-nile-boxing-future": {
+      "category": "Boxing",
+      "title": "West Nile's young fighters prepare for the national stage",
+      "summary": "Local gyms are connecting disciplined training with safer routes into recognised competition.",
+      "image": "/images/boxing-report.jpg",
+      "paragraphs": [
+        "Coaches are focusing on conditioning, technical fundamentals and responsible weight management.",
+        "Access to sanctioned bouts and qualified officials remains vital for long-term athlete development.",
+        "Verified cards and results will be published through the boxing desk."
+      ],
+      "quote": "Good boxing development begins with safety, discipline and qualified coaching."
+    },
+    "northern-rally-preview": {
+      "category": "Motorsport",
+      "title": "Rally crews prepare for the demanding northern route",
+      "summary": "Crews, machines and spectator safety define the build-up to the next regional event.",
+      "image": "/images/motorsport-report.jpg",
+      "paragraphs": [
+        "Teams are completing mechanical preparation and route planning ahead of competition.",
+        "Spectators should use designated viewing areas and follow marshal instructions throughout the event.",
+        "The motorsport desk will carry confirmed entries, stage information and official results."
+      ],
+      "quote": "The strongest rally weekend combines competition, organisation and spectator safety."
+    }
+  },
+  "sportData": {
+    "football": {
+      "description": "Complete coverage of West Nile clubs and the FUFA competitions that connect district football to Uganda's national divisions.",
+      "image": "/images/football-report.jpg",
+      "competitions": [
+        "Uganda Premier League",
+        "FUFA Big League",
+        "West Nile Regional League",
+        "West Nile Fourth Division",
+        "District Fifth Divisions"
+      ],
+      "stories": [
+        "Onduparaka build for the new campaign",
+        "Regional transfer centre",
+        "School football calendar"
+      ]
+    },
+    "volleyball": {
+      "description": "Regional clubs, schools, Uganda's national league and federation-published volleyball pathways.",
+      "image": "/images/volleyball-report.jpg",
+      "competitions": [
+        "West Nile Open",
+        "Schools Ball Games",
+        "National Volleyball League",
+        "Beach Volleyball"
+      ],
+      "stories": [
+        "Arua City finals deliver a classic",
+        "New school teams join regional calendar",
+        "Coaches focus on youth development"
+      ]
+    },
+    "basketball": {
+      "description": "Local clubs, schools basketball and Uganda's national competitions.",
+      "image": "/images/basketball-report.jpg",
+      "competitions": [
+        "Regional Series",
+        "Schools Basketball",
+        "National Basketball League",
+        "Uganda Junior League"
+      ],
+      "stories": [
+        "Arua Falcons invest in youth",
+        "Regional series fixtures confirmed",
+        "Community courts grow the game"
+      ]
+    },
+    "athletics": {
+      "description": "Track, field, road running and the athletes representing West Nile.",
+      "image": "/images/athletics-report.jpg",
+      "competitions": [
+        "District Trials",
+        "National Championships",
+        "Road Running",
+        "Schools Athletics"
+      ],
+      "stories": [
+        "Schools uncover new champions",
+        "District trials guide",
+        "Athlete development explained"
+      ]
+    },
+    "rugby": {
+      "description": "West Nile clubs, schools and Uganda Rugby competitions followed across the region.",
+      "image": "/images/rugby-west-nile-editorial.jpg",
+      "competitions": [
+        "West Nile Rugby",
+        "Uganda Rugby Premiership",
+        "Schools Rugby",
+        "Uganda Cup"
+      ],
+      "stories": [
+        "Regional rugby development",
+        "Uganda fixture guide",
+        "Schools build contact skills safely"
+      ]
+    },
+    "netball": {
+      "description": "Community, schools and national netball with a focus on the women growing the game.",
+      "image": "/images/netball-west-nile-editorial.jpg",
+      "competitions": [
+        "West Nile Schools Netball",
+        "Uganda Netball League",
+        "District Championships",
+        "National Schools Netball"
+      ],
+      "stories": [
+        "Schools calendar",
+        "Coaching and officiating",
+        "Regional players to follow"
+      ]
+    },
+    "hockey": {
+      "description": "Uganda club hockey, school development and the West Nile athletes finding a pathway into the national game.",
+      "image": "/images/uganda-hockey-editorial.png",
+      "competitions": [
+        "Uganda Hockey League",
+        "National Hockey Championship",
+        "Schools Hockey",
+        "Regional Development Series"
+      ],
+      "stories": [
+        "Uganda hockey fixture desk",
+        "Schools introduce safe hockey pathways",
+        "Coaches building the regional game"
+      ]
+    },
+    "tennis": {
+      "description": "Community tennis, junior development and Uganda competition reporting with practical access information for West Nile players.",
+      "image": "/images/uganda-tennis-editorial.png",
+      "competitions": [
+        "Uganda Tennis Open",
+        "National Junior Circuit",
+        "Schools Tennis",
+        "West Nile Community Series"
+      ],
+      "stories": [
+        "Junior competition calendar",
+        "Community courts grow access",
+        "Uganda players to follow"
+      ]
+    },
+    "boxing": {
+      "description": "Local gyms, sanctioned contests and the fighters representing West Nile nationally.",
+      "image": "/images/boxing-report.jpg",
+      "competitions": [
+        "Regional Boxing Card",
+        "Uganda Open",
+        "National Championships",
+        "Schools Boxing"
+      ],
+      "stories": [
+        "Young fighters prepare",
+        "Gym safety and development",
+        "Verified national results"
+      ]
+    },
+    "motorsport": {
+      "description": "Ugandan rallying, northern routes and regional crews followed in West Nile.",
+      "image": "/images/motorsport-report.jpg",
+      "competitions": [
+        "Uganda Rally Championship",
+        "Pearl of Africa Rally",
+        "Northern Rally",
+        "Uganda Autocross"
+      ],
+      "stories": [
+        "Northern route preview",
+        "Crew and machine profiles",
+        "Spectator safety guide"
+      ]
+    }
+  },
+  "competitionData": {
+    "afcon": {
+      "title": "Africa Cup of Nations",
+      "scope": "African international football",
+      "image": "/images/football-report.jpg",
+      "summary": "Tournament reporting for West Nile supporters, with Uganda Cranes context, verified schedules and the major stories shaping African football.",
+      "facts": [
+        "National teams from across CAF",
+        "Qualification, group and knockout coverage",
+        "Fixtures checked against official competition releases"
+      ],
+      "focus": [
+        "Uganda Cranes squad and qualification news",
+        "East African players to follow",
+        "Match guides and tactical analysis"
+      ]
+    },
+    "premier-league": {
+      "title": "Premier League",
+      "scope": "English club football",
+      "image": "/images/football-report.jpg",
+      "summary": "Fixtures, results and considered analysis from the league most widely followed by supporters across West Nile.",
+      "facts": [
+        "Twenty-club league season",
+        "Weekend and midweek match centre",
+        "Official schedules and trusted publisher references"
+      ],
+      "focus": [
+        "Title and European qualification race",
+        "African players across the league",
+        "Relegation form and decisive fixtures"
+      ]
+    },
+    "champions-league": {
+      "title": "UEFA Champions League",
+      "scope": "European club football",
+      "image": "/images/football-report.jpg",
+      "summary": "The leading European club competition presented with match times, knockout context and the players West Nile supporters follow.",
+      "facts": [
+        "League phase and knockout rounds",
+        "European club champions",
+        "Verified broadcast and fixture information"
+      ],
+      "focus": [
+        "Knockout draw explained",
+        "African players in the competition",
+        "Final route and form guide"
+      ]
+    },
+    "fufa-big-league": {
+      "title": "FUFA Big League",
+      "scope": "Uganda national football",
+      "image": "/images/football-report.jpg",
+      "summary": "The promotion race, verified tables and match reporting for Onduparaka, Paidha Black Angels and every club competing at this level.",
+      "facts": [
+        "Uganda's national second tier",
+        "Promotion and relegation coverage",
+        "Club and FUFA verified match information"
+      ],
+      "focus": [
+        "West Nile club form",
+        "Home and away fixture guides",
+        "Promotion race table"
+      ]
+    },
+    "west-nile-regional-league": {
+      "title": "West Nile Regional League",
+      "scope": "Regional football",
+      "image": "/images/community-sport.jpg",
+      "summary": "District clubs, emerging players and the pathway from West Nile competition into Uganda's national leagues.",
+      "facts": [
+        "Clubs from across West Nile",
+        "Regional qualification pathway",
+        "Community venue reporting"
+      ],
+      "focus": [
+        "Registration and fixture calendar",
+        "District derbies",
+        "Players ready for the next level"
+      ]
+    },
+    "uganda-cup": {
+      "title": "Stanbic Uganda Cup",
+      "scope": "Ugandan knockout football",
+      "image": "/images/football-report.jpg",
+      "summary": "Round-by-round coverage of Uganda's national knockout competition and the West Nile clubs pursuing a cup run.",
+      "facts": [
+        "National knockout format",
+        "Regional and top-flight clubs",
+        "Official draw and result verification"
+      ],
+      "focus": [
+        "West Nile club progress",
+        "Next-round draw",
+        "Cup stories and giant-killings"
+      ]
+    },
+    "nba": {
+      "title": "NBA",
+      "scope": "World basketball",
+      "image": "/images/basketball-report.jpg",
+      "summary": "Selected NBA reporting, results and player stories for West Nile's growing basketball community.",
+      "facts": [
+        "Regular season and playoffs",
+        "Eastern and Western conferences",
+        "Official league schedule references"
+      ],
+      "focus": [
+        "African players and pathways",
+        "Playoff race",
+        "Lessons for local player development"
+      ]
+    },
+    "west-nile-open": {
+      "title": "West Nile Open",
+      "scope": "Regional volleyball",
+      "image": "/images/volleyball-report.jpg",
+      "summary": "Match schedules, set-by-set results and team reporting from one of the region's key volleyball events.",
+      "facts": [
+        "Men's and women's competition",
+        "Club and school talent",
+        "Venue-verified results"
+      ],
+      "focus": [
+        "Arua City VC campaign",
+        "Koboko challengers",
+        "Finals and player awards"
+      ]
+    },
+    "schools-ball-games": {
+      "title": "Schools Ball Games",
+      "scope": "Schools sport",
+      "image": "/images/community-sport.jpg",
+      "summary": "Safeguarding-conscious coverage of the schools, teachers and young athletes competing across West Nile.",
+      "facts": [
+        "District and regional stages",
+        "Multiple team sports",
+        "Results confirmed with organisers"
+      ],
+      "focus": [
+        "Qualification calendar",
+        "Schools to watch",
+        "Player welfare and development"
+      ]
+    },
+    "national-volleyball-league": {
+      "title": "National Volleyball League",
+      "scope": "Uganda volleyball",
+      "image": "/images/volleyball-report.jpg",
+      "summary": "Uganda's leading clubs, West Nile representatives and the national volleyball stories that matter locally.",
+      "facts": [
+        "National club competition",
+        "Men's and women's divisions",
+        "Federation-confirmed schedules"
+      ],
+      "focus": [
+        "West Nile player representation",
+        "League table",
+        "National team pathway"
+      ]
+    },
+    "beach-volleyball": {
+      "title": "Beach Volleyball",
+      "scope": "Volleyball",
+      "image": "/images/volleyball-report.jpg",
+      "summary": "Tournament calendars, partnerships and national-team pathways in Uganda's beach game.",
+      "facts": [
+        "Two-player team format",
+        "National and international events",
+        "Outdoor competition guides"
+      ],
+      "focus": [
+        "Ugandan pairs",
+        "Regional participation",
+        "Qualification events"
+      ]
+    },
+    "regional-series": {
+      "title": "West Nile Regional Basketball Series",
+      "scope": "Regional basketball",
+      "image": "/images/basketball-report.jpg",
+      "summary": "Fixtures, standings and player development from the clubs building competitive basketball across the region.",
+      "facts": [
+        "Community-based clubs",
+        "Regular regional fixtures",
+        "Verified venue results"
+      ],
+      "focus": [
+        "Arua Falcons",
+        "Youth minutes",
+        "Regional standings"
+      ]
+    },
+    "schools-basketball": {
+      "title": "Schools Basketball",
+      "scope": "Youth basketball",
+      "image": "/images/basketball-report.jpg",
+      "summary": "School programmes, district tournaments and the pathway connecting young West Nile players to senior clubs.",
+      "facts": [
+        "Boys' and girls' competition",
+        "District qualification",
+        "Player safeguarding"
+      ],
+      "focus": [
+        "Tournament calendar",
+        "Coaching clinics",
+        "Emerging teams"
+      ]
+    },
+    "national-basketball-league": {
+      "title": "National Basketball League",
+      "scope": "Uganda basketball",
+      "image": "/images/basketball-report.jpg",
+      "summary": "Uganda's national club competition, covered through the players, coaches and development routes relevant to West Nile.",
+      "facts": [
+        "National club divisions",
+        "Regular season and playoffs",
+        "Official federation results"
+      ],
+      "focus": [
+        "West Nile-connected players",
+        "Playoff picture",
+        "Club development models"
+      ]
+    },
+    "district-trials": {
+      "title": "West Nile District Athletics Trials",
+      "scope": "Regional athletics",
+      "image": "/images/athletics-report.jpg",
+      "summary": "Verified event information and athlete pathways from district trials into regional and national championships.",
+      "facts": [
+        "Track and field disciplines",
+        "District selection",
+        "Schools and club athletes"
+      ],
+      "focus": [
+        "Registration requirements",
+        "Qualifying standards",
+        "Athletes to follow"
+      ]
+    },
+    "national-championships": {
+      "title": "Uganda National Athletics Championships",
+      "scope": "Uganda athletics",
+      "image": "/images/athletics-report.jpg",
+      "summary": "Championship schedules and West Nile athlete performances across track and field disciplines.",
+      "facts": [
+        "National championship programme",
+        "Senior and development athletes",
+        "Federation-verified results"
+      ],
+      "focus": [
+        "West Nile qualifiers",
+        "Final results",
+        "National selection implications"
+      ]
+    },
+    "road-running": {
+      "title": "Road Running",
+      "scope": "Athletics",
+      "image": "/images/athletics-report.jpg",
+      "summary": "Local races, Ugandan distance athletes and practical reporting on the road-running calendar.",
+      "facts": [
+        "Community and elite races",
+        "Road safety information",
+        "Verified results"
+      ],
+      "focus": [
+        "Regional race calendar",
+        "Distance athlete profiles",
+        "Training and recovery"
+      ]
+    },
+    "world-athletics": {
+      "title": "World Athletics",
+      "scope": "International athletics",
+      "image": "/images/athletics-report.jpg",
+      "summary": "Major global championships and Ugandan performances, interpreted for athletics followers across West Nile.",
+      "facts": [
+        "Track, field and road events",
+        "Global championship calendar",
+        "Official result references"
+      ],
+      "focus": [
+        "Team Uganda",
+        "Championship qualification",
+        "World-leading performances"
+      ]
+    }
+  },
+  "venueGuides": {
+    "matchday-checklist": {
+      "title": "Your matchday checklist",
+      "label": "BEFORE YOU LEAVE",
+      "intro": "A practical plan for tickets, travel and the final whistle.",
+      "steps": [
+        [
+          "Confirm the fixture",
+          "Check the latest kickoff, host venue and competition record before arranging travel."
+        ],
+        [
+          "Plan your arrival",
+          "Allow time for entry checks. Ask the organiser about ticket sales, gate opening and permitted items."
+        ],
+        [
+          "Pack for the day",
+          "Carry drinking water where allowed, sun protection and a charged phone. Keep a return-travel plan."
+        ],
+        [
+          "Check accessibility",
+          "Contact the host in advance about step-free entry, seating, toilets and a suitable arrival gate."
+        ]
+      ]
+    },
+    "away-day-planner": {
+      "title": "The away-day planner",
+      "label": "ON THE ROAD",
+      "intro": "Build a sensible travel plan around your club’s next fixture.",
+      "steps": [
+        [
+          "Check both legs",
+          "Agree departure and return times with your transport provider. Do not assume evening transport will be available."
+        ],
+        [
+          "Set your budget",
+          "Include transport, tickets, food and a reserve for unexpected changes."
+        ],
+        [
+          "Travel together",
+          "Choose a meeting point and keep your group’s contact details available offline."
+        ],
+        [
+          "Recheck on matchday",
+          "Venues and kickoff times can change. Confirm with the host before setting off."
+        ]
+      ]
+    },
+    "namboole": {
+      "title": "Namboole: arrival essentials",
+      "label": "MANDELA NATIONAL STADIUM",
+      "intro": "A venue reference for supporters planning to attend an event at Mandela National Stadium.",
+      "steps": [
+        [
+          "Identify your entrance",
+          "Check the entrance printed on your event ticket. The photograph shows the western gate in February 2025, not a guarantee of entry for your event."
+        ],
+        [
+          "Use event-specific information",
+          "Ticketing, opening times and transport arrangements depend on the organiser. Check the announcement for your match."
+        ],
+        [
+          "Plan your return",
+          "Agree a pickup point away from crowded exit areas and keep your phone charged."
+        ],
+        [
+          "Confirm assistance",
+          "Ask the organiser about accessible entrances and any assistance you need before travelling."
+        ]
+      ]
+    }
+  }
+}

@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
     await connectMongo();
     const [articles, total] = await Promise.all([
     Article.find(filter)
-      .sort(request.nextUrl.searchParams.get("sort")==="popular" ? { views:-1, publishedAt:-1 } : { publishedAt: -1 })
+      .sort(request.nextUrl.searchParams.get("sort")==="popular" ? { views:-1, publishedAt:-1 } : { publishedAt: -1, createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .populate("author", "name")

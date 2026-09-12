@@ -234,7 +234,7 @@ export default function PreferencesProvider({
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [language, setLanguage] = useState<Language>("en");
   const [navTarget, setNavTarget] = useState<HTMLElement | null>(null);
-  const originals = useRef(new WeakMap<Text, string>());
+  const originals = useRef(new WeakMap<Text, {original:string;rendered:string}>());
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("wns-theme") as
@@ -281,20 +281,23 @@ export default function PreferencesProvider({
           !text.textContent?.trim()
         )
           continue;
-        if (!originals.current.has(text))
-          originals.current.set(text, text.textContent);
-        const original = originals.current.get(text) || text.textContent;
+        const previous = originals.current.get(text);
+        // React may reuse a text node for a new status, score or button label.
+        // Only restore text we translated, never an earlier application value.
+        const original = previous && text.textContent === previous.rendered
+          ? previous.original : text.textContent;
         const clean = original.trim();
         const replacement =
           language === "en" ? clean : translations[language][clean];
-        if (replacement)
-          text.textContent = original.replace(clean, replacement);
-        else if (language === "en") text.textContent = original;
+        const rendered = replacement ? original.replace(clean, replacement) : original;
+        if (text.textContent !== rendered) text.textContent = rendered;
+        if (language === "en") originals.current.delete(text);
+        else originals.current.set(text, {original,rendered});
       }
     };
     translate();
     const observer = new MutationObserver(translate);
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     return () => observer.disconnect();
   }, [language]);
 

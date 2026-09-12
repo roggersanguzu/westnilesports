@@ -39,74 +39,8 @@ const readableFeedText = (value: string) => value
   .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
   .replace(/\s+/g, " ").trim();
 
-const initialStories = [
-  {
-    slug: "onduparaka-season-drive",
-    category: "Local football",
-    title: "Onduparaka begin a new chapter with the region firmly behind them",
-    summary:
-      "The Caterpillars are building for the new campaign with renewed purpose, community backing and a clear route forward.",
-    time: "Editorial preview",
-    read: "Newsroom brief",
-    art: "football",
-    image: "/images/football-report.jpg",
-  },
-  {
-    slug: "arua-volleyball-finals",
-    category: "Volleyball",
-    title: "Arua City volleyball finals deliver a night to remember",
-    summary:
-      "Long rallies, full stands and a five set contest show why the game is growing quickly across West Nile.",
-    time: "Editorial preview",
-    read: "Newsroom brief",
-    art: "volleyball",
-    image: "/images/volleyball-report.jpg",
-  },
-  {
-    slug: "schools-athletics-future",
-    category: "Athletics",
-    title: "School athletics is creating the region's next wave of champions",
-    summary:
-      "Coaches from Nebbi, Moyo and Yumbe explain how better competition is uncovering exceptional young talent.",
-    time: "Editorial preview",
-    read: "Newsroom brief",
-    art: "athletics",
-    image: "/images/athletics-report.jpg",
-  },
-  {
-    slug: "basketball-arua-falcons",
-    category: "Basketball",
-    title: "Arua Falcons put youth development at the centre of their plan",
-    summary:
-      "The new programme pairs league competition with coaching clinics for emerging players.",
-    time: "Editorial preview",
-    read: "Newsroom brief",
-    art: "basketball",
-    image: "/images/basketball-report.jpg",
-  },
-  {
-    slug: "women-sport-west-nile",
-    category: "Women in sport",
-    title: "The women changing the shape of sport in West Nile",
-    summary:
-      "Players, coaches and officials are opening more routes into competitive sport across the region.",
-    time: "Editorial preview",
-    read: "Newsroom brief",
-    art: "women",
-    image: "/images/volleyball-report.jpg",
-  },
-  {
-    slug: "district-football-pyramid",
-    category: "League guide",
-    title: "How West Nile's district football pyramid works",
-    summary:
-      "A practical guide to the Big League, Regional League, Fourth Division and the district fifth divisions that connect local clubs.",
-    time: "Editorial preview",
-    read: "Newsroom brief",
-    art: "football",
-    image: "/images/community-sport.jpg",
-  },
-];
+type StoryCard={publishedAt?:string;slug:string;category:string;title:string;summary:string;time:string;read:string;art:string;image:string;href?:string};
+const initialStories:StoryCard[]=[];
 
 const sports = [
   {
@@ -175,10 +109,10 @@ function Mark() {
   return (
     <Image
       className="official-logo"
-      src="/images/west-nile-sports-logo.png"
+      src="/images/official-logo-source.png"
       alt="West Nile Sports"
-      width={180}
-      height={64}
+      width={225}
+      height={148}
     />
   );
 }
@@ -193,16 +127,25 @@ export default function Home() {
   const [sportFeed, setSportFeed] = useState<{sport:string;items:FeedItem[];loading:boolean;error:boolean}>({sport:"All",items:[],loading:false,error:false});
   const [sportRetry, setSportRetry] = useState(0);
   const [subscribed, setSubscribed] = useState(false);
+  const [subscriptionError,setSubscriptionError]=useState("");
+  const [subscriptionSaving,setSubscriptionSaving]=useState(false);
   const [search, setSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
-  const [stories, setStories] = useState(initialStories);
+  const [newsroomStories, setStories] = useState(initialStories);
   const [hero, setHero] = useState<HeroContent>({eyebrow:"THE HOME OF WEST NILE SPORT",title:"Where our game belongs.",summary:"Follow the clubs, athletes and communities carrying West Nile from district grounds into Uganda's national competitions.",image:"/images/west-nile-football-hero-v2.png",href:"/competitions"});
   const [homeStandings, setHomeStandings] = useState<StandingItem[]>([]);
   const [externalNews, setExternalNews] = useState<FeedItem[]>([]);
   const [sourceHealth, setSourceHealth] = useState<{source:string;sport:string;status:string;items:number}[]>([]);
   const [wireLoading, setWireLoading] = useState(true);
+
+  const stories = useMemo(() => [...newsroomStories, ...externalNews.map((item):StoryCard => ({
+    slug:item.id, href:newsHref(item), category:item.sport, title:item.title, summary:item.excerpt,
+    publishedAt:item.publishedAt,
+    time:item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleDateString("en-UG") : "Source archive",
+    read:"Read summary", art:"football", image:"/images/community-sport.jpg",
+  }))].sort((a,b)=>(Date.parse(b.publishedAt||"")||0)-(Date.parse(a.publishedAt||"")||0)).slice(0,6), [newsroomStories,externalNews]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -220,7 +163,7 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    fetch("/api/articles?limit=6")
+    const refresh = () => fetch("/api/articles?limit=6")
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (data?.articles?.length)
@@ -235,6 +178,7 @@ export default function Home() {
                 sport?: string;
                 media?: { url: string }[];
               }) => ({
+                publishedAt: article.publishedAt,
                 slug: article.slug,
                 category: article.category,
                 title: article.title,
@@ -253,6 +197,9 @@ export default function Home() {
           );
       })
       .catch(() => {});
+    refresh();
+    const timer=window.setInterval(refresh,60000);
+    return()=>window.clearInterval(timer);
   }, []);
   useEffect(()=>{
     fetch("/api/content?kind=HOMEPAGE&slug=home-hero").then(response=>response.ok?response.json():null).then(data=>{
@@ -278,7 +225,7 @@ export default function Home() {
   useEffect(() => {
     const refresh = () => fetch("/api/local-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items.map((item:FeedItem)=>({...item,title:readableFeedText(item.title),excerpt:readableFeedText(item.excerpt)}))); if(data?.health)setSourceHealth(data.health); }).catch(() => {}).finally(()=>setWireLoading(false));
     refresh();
-    const timer=window.setInterval(refresh,15*60*1000);
+    const timer=window.setInterval(refresh,60000);
     return()=>window.clearInterval(timer);
   }, []);
   useEffect(() => {
@@ -298,7 +245,7 @@ export default function Home() {
       setMatchesLoading(false);
     };
     refresh();
-    const timer=window.setInterval(refresh,15*60*1000);
+    const timer=window.setInterval(refresh,60000);
     return()=>window.clearInterval(timer);
   }, []);
 
@@ -332,7 +279,7 @@ export default function Home() {
   const searchResults = useMemo(() => {
     const term = searchQuery.trim().toLowerCase();
     const index = [
-      ...stories.map((story) => ({ title: story.title, meta: story.category, href: `/stories/${story.slug}`, image: story.image })),
+      ...stories.map((story) => ({ title: story.title, meta: story.category, href: story.href||`/stories/${story.slug}`, image: story.image })),
       ...sports.map((sport) => ({ title: sport.name, meta: sport.detail, href: `/sports/${sport.name.toLowerCase()}`, image: sport.image })),
       { title: "Uganda club directory", meta: "Clubs, districts, competitions and squads", href: "/clubs", image: "/images/football-report.jpg" },
       ...matches.map((match) => ({ title: `${match.home} v ${match.away}`, meta: `${match.league} · ${match.state}`, href: match.href || `/matches/${match.id}`, image: "/images/football-report.jpg" })),
@@ -377,7 +324,7 @@ export default function Home() {
           <Zap size={12} fill="currentColor" /> BREAKING
         </span>
         <p>West Nile Regional League registration opens this week</p>
-        <a href="/stories/regional-league-registration">
+        <a href="/competitions?league=west-nile-regional">
           Read report <ArrowRight size={13} />
         </a>
       </div>
@@ -491,6 +438,63 @@ export default function Home() {
         </nav>
       </header>
 
+      <section className="latest inner" id="latest" data-reveal>
+        <div className="section-title">
+          <div>
+            <span>LATEST REPORTING</span>
+            <h2>From across the region</h2>
+          </div>
+          <a href="/latest">
+            View all reporting <ArrowRight size={16} />
+          </a>
+        </div>
+        <div className="lead-grid">
+          {stories[0]&&<a className="lead-story" href={stories[0].href||`/stories/${stories[0].slug}`}>
+            <div className="lead-image">
+              <Image
+                src={stories[0].image}
+                alt=""
+                fill
+                sizes="700px"
+              />
+              <span>{stories[0].category}</span>
+            </div>
+            <div>
+              <p>
+                <Clock3 size={13} />
+                {stories[0].time} · {stories[0].read}
+              </p>
+              <h3>{stories[0].title}</h3>
+              <small>{stories[0].summary}</small>
+              <b>
+                Read full report <ArrowRight />
+              </b>
+            </div>
+          </a>}
+          <div className="brief-list">
+            {stories.slice(1, 4).map((story) => (
+              <a
+                href={story.href||`/stories/${story.slug}`}
+                className="brief"
+                key={story.slug}
+              >
+                <div className={`mini-art art-${story.art}`}>
+                  <Image src={story.image} alt="" fill sizes="118px" />
+                </div>
+                <section>
+                  <span>{story.category}</span>
+                  <h3>{story.title}</h3>
+                  <p>
+                    {story.time} · {story.read}
+                  </p>
+                </section>
+                <ArrowRight />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="hero inner" data-reveal>
         <Image src={hero.image} alt={hero.title} fill priority sizes="(max-width: 800px) 100vw, 1180px" />
         <div className="hero-shade" />
@@ -508,9 +512,9 @@ export default function Home() {
       <section className="ticker inner" aria-label="Regional newswire">
         <span>NEWSWIRE</span>
         <div>
-          <a href="/stories/calvary-big-league"><b>01</b> Calvary FC prepare for the Big League</a><i />
-          <a href="/stories/school-championships"><b>02</b> School championships return across the region</a><i />
-          <a href="/stories/transfer-centre"><b>03</b> Regional transfer centre is open</a>
+          <a href="/local?q=Calvary"><b>01</b> Calvary FC prepare for the Big League</a><i />
+          <a href="/grassroots"><b>02</b> School championships return across the region</a><i />
+          <a href="/latest?type=transfers"><b>03</b> Regional transfer centre is open</a>
         </div>
       </section>
 
@@ -653,63 +657,6 @@ export default function Home() {
       </section>
 
 
-      <section className="latest inner" id="latest" data-reveal>
-        <div className="section-title">
-          <div>
-            <span>LATEST REPORTING</span>
-            <h2>From across the region</h2>
-          </div>
-          <a href="/latest">
-            View all reporting <ArrowRight size={16} />
-          </a>
-        </div>
-        <div className="lead-grid">
-          <a className="lead-story" href={`/stories/${stories[0].slug}`}>
-            <div className="lead-image">
-              <Image
-                src={stories[0].image}
-                alt=""
-                fill
-                sizes="700px"
-              />
-              <span>{stories[0].category}</span>
-            </div>
-            <div>
-              <p>
-                <Clock3 size={13} />
-                {stories[0].time} · {stories[0].read}
-              </p>
-              <h3>{stories[0].title}</h3>
-              <small>{stories[0].summary}</small>
-              <b>
-                Read full report <ArrowRight />
-              </b>
-            </div>
-          </a>
-          <div className="brief-list">
-            {stories.slice(1, 4).map((story) => (
-              <a
-                href={`/stories/${story.slug}`}
-                className="brief"
-                key={story.slug}
-              >
-                <div className={`mini-art art-${story.art}`}>
-                  <Image src={story.image} alt="" fill sizes="118px" />
-                </div>
-                <section>
-                  <span>{story.category}</span>
-                  <h3>{story.title}</h3>
-                  <p>
-                    {story.time} · {story.read}
-                  </p>
-                </section>
-                <ArrowRight />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="sports-hub" id="sports" data-reveal>
         <div className="inner">
           <div className="section-title light-title">
@@ -760,7 +707,7 @@ export default function Home() {
         </div>
         <div className="rank-grid">
           {stories.slice(1, 5).map((s, i) => (
-            <a href={`/stories/${s.slug}`} key={s.slug}>
+            <a href={s.href||`/stories/${s.slug}`} key={s.slug}>
               <b>0{i + 1}</b>
               <span className="rank-thumb">
                 <Image src={s.image} alt="" fill sizes="90px" />
@@ -851,9 +798,9 @@ export default function Home() {
           </p>
         </div>
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSubscribed(true);
+          onSubmit={async(e) => {
+            e.preventDefault();const form=e.currentTarget;setSubscriptionSaving(true);setSubscriptionError("");
+            try{const response=await fetch("/api/newsletter",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:new FormData(form).get("email")})});const data=await response.json();if(!response.ok)throw Error(data.error||"Subscription could not be saved.");setSubscribed(true);}catch(error){setSubscriptionError(error instanceof Error?error.message:"Subscription failed. Please retry.");}finally{setSubscriptionSaving(false);}
           }}
         >
           {subscribed ? (
@@ -865,15 +812,17 @@ export default function Home() {
               <input
                 required
                 type="email"
+                name="email"
                 placeholder="Email address"
                 aria-label="Email address"
               />
-              <button>
-                Subscribe <ArrowRight size={16} />
+              <button disabled={subscriptionSaving}>
+                {subscriptionSaving?"Saving...":"Subscribe"} <ArrowRight size={16} />
               </button>
-              <small>Free to join. You can unsubscribe at any time.</small>
+              <small>Your email is stored for the newsletter. Contact the newsroom to unsubscribe.</small>
             </>
           )}
+          {subscriptionError&&<p role="alert">{subscriptionError}</p>}
         </form>
       </section>
 

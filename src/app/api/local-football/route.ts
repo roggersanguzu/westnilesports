@@ -1,3 +1,5 @@
+import {storedSource} from "@/lib/sourceData";
+import {fail} from "@/lib/apiSupport";
 import { NextRequest, NextResponse } from "next/server";
 
 const competitions = [
@@ -20,7 +22,7 @@ async function page(path:string){const response=await fetch(`${base}/${path}`,{n
 const monthIndex:Record<string,number>={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function kickoff(dateLabel:string,venueText:string){const date=dateLabel.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})\s+(\d{2,4})/);const time=venueText.match(/\b(\d{1,2}):(\d{2})\b/);if(!date)return null;const year=Number(date[3])<100?2000+Number(date[3]):Number(date[3]);const hour=time?Number(time[1]):15;const minute=time?Number(time[2]):0;return new Date(Date.UTC(year,monthIndex[date[2].toLowerCase()]??0,Number(date[1]),hour-3,minute));}
 
-export async function GET(request:NextRequest){
+async function sourceGET(request:NextRequest){
   const id=request.nextUrl.searchParams.get("league")||"big-league";
   const view=request.nextUrl.searchParams.get("view")||"results";
   const competition=competitions.find(item=>item.id===id)||competitions[0];
@@ -49,3 +51,11 @@ export async function GET(request:NextRequest){
     return NextResponse.json({...common,status:"available",matches,rows:[]},{headers:{"Cache-Control":"public, s-maxage=900, stale-while-revalidate=3600"}});
   }catch{return NextResponse.json({...common,status:"temporarily-unavailable",matches:[],rows:[],message:"The source could not be reached. Previously published newsroom data remains authoritative."},{status:200});}
 }
+
+export async function GET(request:NextRequest){try{
+ const league=competitions.find(item=>item.id===(request.nextUrl.searchParams.get("league")||"big-league"))?.id||"big-league";
+ const rawView=request.nextUrl.searchParams.get("view")||"results",view=["fixtures","results","standings"].includes(rawView)?rawView:"results";
+ const url=new URL(request.url);url.searchParams.set("league",league);url.searchParams.set("view",view);
+ const data=await storedSource(`football:${league}:${view}`,async()=>{const response=await sourceGET(new NextRequest(url));return response.json();},value=>value.status!=="temporarily-unavailable");
+ return NextResponse.json(data,{headers:{"Cache-Control":"no-store"}});
+}catch(error){return fail(error);}}

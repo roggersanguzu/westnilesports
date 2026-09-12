@@ -30,7 +30,7 @@ export default function DashboardShell({
     <main className="dash">
       <aside>
         <Link href="/">
-          <img src="/images/west-nile-sports-logo.png" alt="West Nile Sports" />
+          <img src="/images/official-logo-source.png" alt="West Nile Sports" />
         </Link>
         <nav>
           <Link className={activeView === "overview" ? "active" : ""} href={destination("overview")}>
@@ -45,6 +45,7 @@ export default function DashboardShell({
             <Radio />
             Live centre
           </Link>
+          {role !== "CONTRIBUTOR" && <Link className={activeView==="submissions"?"active":""} href={destination("submissions")}><FileText/>Submissions & news</Link>}
           {role === "SUPER_ADMIN" && (
             <Link className={activeView === "accounts" ? "active" : ""} href={destination("accounts")}>
               <Users />

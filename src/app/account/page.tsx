@@ -9,7 +9,7 @@ export default async function Account() {
       <Link className="member-back" href="/"><ArrowLeft /> Back to site</Link>
       <header>
         <Link href="/">
-          <img src="/images/west-nile-sports-logo.png" alt="West Nile Sports" />
+          <img src="/images/official-logo-source.png" alt="West Nile Sports" />
         </Link>
         <div>
           <span>MEMBER DASHBOARD</span>

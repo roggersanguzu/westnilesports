@@ -1,4 +1,5 @@
 import "server-only";
+import {archiveFeed} from "@/lib/newsArchive";
 import { createHash } from "crypto";
 
 export type LocalNewsItem = {
@@ -9,6 +10,7 @@ export type LocalNewsItem = {
   excerpt: string;
   url: string;
   publishedAt: string;
+  category?:string;format?:string;content?:string[];views?:number;
 };
 
 const decodeEntities = (value: string) => value
@@ -61,7 +63,7 @@ const sources = [
   { source:"Uganda Olympic Committee", sport:"Uganda multi-sport", url:"https://nocuganda.org/feed/", type:"rss" },
 ] as const;
 
-export async function getLocalNews(sport?: string) {
+export async function fetchLocalNews(sport?: string) {
   const selectedSources = sport ? [...sources.filter(s => s.sport.toLowerCase() === sport.toLowerCase() || (sport === "Football" && /football/i.test(s.sport))), { source: "Kawowo Sports", sport, url: `https://kawowo.com/category/${sport.toLowerCase()}/feed/`, type: "rss" }] : sources;
   const checkedAt = new Date().toISOString();
   const settled = await Promise.allSettled(selectedSources.map(async (source) => {
@@ -91,3 +93,5 @@ export async function getLocalNews(sport?: string) {
   items.sort((a,b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
   return { items:items.filter((item,index,array)=>array.findIndex(other=>other.url===item.url)===index).slice(0,120), health, checkedAt, mode:"uganda-local-priority" };
 }
+
+export async function getLocalNews(sport?:string,force=false){return archiveFeed(sport,()=>fetchLocalNews(sport),force);}

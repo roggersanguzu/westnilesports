@@ -9,7 +9,7 @@ export default function Join() {
       <nav className="auth-nav"><Link href="/"><ArrowLeft /> Back to site</Link><div id="preference-slot" aria-label="Theme and language controls" /></nav>
       <section className="auth-brand join-brand">
         <Link href="/">
-          <img src="/images/west-nile-sports-logo.png" alt="West Nile Sports" />
+          <img src="/images/official-logo-source.png" alt="West Nile Sports" />
         </Link>
         <div>
           <span>JOIN THE COMMUNITY</span>
