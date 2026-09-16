@@ -1,6 +1,6 @@
 import photos from "./photoCredits.json";
 
-export const heroPhoto = photos.find(photo => photo.id === "buganda-football")!;
+export const heroPhoto = photos.find(photo => photo.id === "uganda-football-lineup")!;
 export const sportPhotos: Record<string, string> = {
   football: "uganda-football", volleyball: "makerere-volleyball", basketball: "uganda-basketball",
   athletics: "uganda-athletics", rugby: "uganda-rugby", netball: "uganda-netball",

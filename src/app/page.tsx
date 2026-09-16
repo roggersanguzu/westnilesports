@@ -209,7 +209,7 @@ export default function Home() {
   useEffect(()=>{
     fetch("/api/content?kind=HOMEPAGE&slug=home-hero").then(response=>response.ok?response.json():null).then(data=>{
       const entry=data?.entries?.[0];
-      if(entry)setHero({eyebrow:entry.eyebrow||"THE HOME OF WEST NILE SPORT",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(editorialImage(entry.image?.url)||heroPhoto.src,1800),href:entry.related?.[0]?.href||"/competitions"});
+      if(entry)setHero({eyebrow:entry.eyebrow||"THE HOME OF WEST NILE SPORT",title:entry.title,summary:entry.summary,image:optimizedMediaUrl((entry.image?.url==="/images/uganda/buganda-football.webp"?heroPhoto.src:editorialImage(entry.image?.url))||heroPhoto.src,1800),href:entry.related?.[0]?.href||"/competitions"});
     }).catch(()=>{});
   },[]);
 
@@ -444,7 +444,7 @@ export default function Home() {
       </header>
 
       <section id="home" className="hero inner" data-reveal>
-        <Image src={hero.image} alt={hero.image===heroPhoto.src?"Nsenene and Kkobe clans playing in the 2025 Bika football third-place play-off in Uganda":hero.title} fill priority sizes="(max-width: 800px) 100vw, 1180px" />
+        <Image src={hero.image} alt={hero.image===heroPhoto.src?heroPhoto.alt:hero.title} fill priority sizes="(max-width: 800px) 100vw, 1180px" />
         <div className="hero-shade" />
         <div className="hero-copy">
           <span className="eyebrow"><span /> {hero.eyebrow}</span>

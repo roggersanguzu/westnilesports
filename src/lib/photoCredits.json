@@ -108,15 +108,15 @@
     "changes": "Resized and converted to WebP; display crops may apply. Derivatives retain the original photo licence."
   },
   {
-    "id": "buganda-football",
-    "src": "/images/uganda/buganda-football.webp",
-    "title": "2025 bika third place play off.jpg",
-    "alt": "Action at the 2025 Bika football third-place play-off in Uganda",
-    "author": "Samson Ssemakadde",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:2025_bika_third_place_play_off.jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/1/12/2025_bika_third_place_play_off.jpg",
+    "id": "uganda-football-lineup",
+    "src": "/images/uganda/uganda-football-lineup.webp",
+    "title": "Bika by'Abaganda Football Tournament 2025 02.jpg",
+    "alt": "Team portrait at the 2025 Bika football tournament at Muteesa II Royal Stadium, Uganda",
+    "author": "Gadlee",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bika_by%27Abaganda_Football_Tournament_2025_02.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/88/Bika_by%27Abaganda_Football_Tournament_2025_02.jpg",
     "changes": "Resized and converted to WebP; display crops may apply. Derivatives retain the original photo licence."
   }
 ]

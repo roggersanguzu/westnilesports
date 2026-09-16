@@ -1,8 +1,8 @@
 /* Shared editorial hierarchy: hero, reporting, competitions, community. */
 .home-page > section, .home-page > nav { scroll-margin-top:110px; }
 .home-page .hero { margin-top:28px; min-height:530px; background:#082f23; overflow:hidden; border-radius:12px; }
-.home-page .hero > img { left:auto!important; width:60%!important; object-fit:cover; object-position:32% center; }
-.home-page .hero-shade { background:linear-gradient(90deg,#082f23 30%,#082f23f2 44%,#082f2380 64%,transparent 100%); }
+.home-page .hero > img { left:auto!important; width:60%!important; object-fit:cover; object-position:center; }
+.home-page .hero-shade { background:linear-gradient(90deg,#082f23 33%,#082f23f2 40%,#082f2399 48%,transparent 60%); }
 .home-page .hero::before { display:none; }
 .home-page .hero-copy { width:56%; max-width:650px; padding:50px 44px; }
 .home-page .hero-copy h1 { font-size:clamp(44px,5.3vw,72px); line-height:1.02; max-width:540px; }
@@ -89,7 +89,7 @@ html[data-theme=dark] .photo-credit-list a,html[data-theme=dark] .region-all,htm
 }
 @media(max-width:760px){
  .home-page .hero { display:flex; flex-direction:column; margin-top:16px; min-height:0; height:auto; padding:0; }
- .home-page .hero > img { position:relative!important; width:100%!important; height:260px!important; inset:auto!important; object-position:30% 54%; }
+ .home-page .hero > img { position:relative!important; width:100%!important; height:auto!important; aspect-ratio:1.45; inset:auto!important; object-position:center; }
  .home-page .hero-shade { display:none; }
  .home-page .hero-copy { width:100%; max-width:none; padding:26px 24px 30px; position:relative; }
  .home-page .hero-copy h1 { font-size:42px; }
