@@ -36,6 +36,23 @@ test("sport desks use credited local photos and compact navigation fits mobile",
   await expect(page.getByRole("navigation",{name:"Main navigation"})).toBeVisible();
 });
 
+test("publisher photos reach reporting cards and unavailable images degrade gracefully",async({page})=>{
+  const reports=Array.from({length:6},(_,index)=>({id:`photo-${index}`,title:`Publisher report ${index}`,excerpt:"Local reporting",source:"Publisher desk",sport:"Volleyball",url:`/newswire/photo-${index}`,publishedAt:`2026-09-${16-index}`,image:`https://publisher.example/${index}.jpg`}));
+  await page.route("https://publisher.example/**",route=>route.request().url().endsWith("1.jpg")?route.fulfill({status:404}):route.fulfill({path:"public/images/uganda/makerere-volleyball.webp",contentType:"image/webp"}));
+  await page.route("**/api/articles*",route=>route.fulfill({json:{articles:[]}}));
+  await page.route("**/api/local-news*",route=>route.fulfill({json:{items:reports,health:[]}}));
+  await page.goto("/");
+  await expect(page.locator(".lead-image img")).toHaveAttribute("src",reports[0].image);
+  await expect.poll(()=>page.locator(".lead-image img").evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator(".lead-story")).toContainText("Via Publisher desk");
+  await expect(page.locator(".brief").first().locator(".report-image-unavailable")).toBeVisible();
+  await expect(page.locator(".external-desk .wire-photo img")).toHaveCount(2);
+  await page.setViewportSize({width:320,height:800});
+  await page.locator("#latest").scrollIntoViewIfNeeded();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:"test-results/reporting-photos-mobile.png"});
+});
+
 test("photo sport cards fit small phones through desktop and respect reduced motion",async({page})=>{
   await page.goto("/");
   const cards=page.locator(".sports-hub .sport-tile");

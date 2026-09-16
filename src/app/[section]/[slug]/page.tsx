@@ -1,3 +1,4 @@
+import ReportImage from "@/components/ReportImage";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import PublicNav from "@/components/PublicNav";
@@ -284,7 +285,7 @@ async function NewswirePage({slug}:{slug:string;sport?:string}) {
   const item=await getArchivedNewsItem(slug);
   if(!item)notFound();
   const published=item.publishedAt?new Date(item.publishedAt).toLocaleString("en-UG",{dateStyle:"long",timeStyle:"short"}):"Publication date not supplied";
-  return <main className="article-page newswire-article"><DetailNav section="latest"/><article><span>{item.sport} / {item.format==="GUIDE"?"NEWSROOM GUIDE":item.format==="OPINION"?"EDITORIAL OPINION":"SOURCE REPORT"}</span><h1>{item.title}</h1><div className="article-meta"><b>{item.source}</b><small><Clock3/>{published}</small></div><p className="standfirst">{item.excerpt}</p>{item.content?.map((paragraph,index)=><p key={index}>{paragraph}</p>)}{item.url.startsWith("http")&&<details className="article-sources"><summary>Publisher attribution</summary><p>This summary is archived from {item.source}. Reporting rights remain with the publisher.</p><a href={item.url} target="_blank" rel="noreferrer">Original source record</a></details>}<Related category={item.sport}/></article></main>;
+  return <main className="article-page newswire-article"><DetailNav section="latest"/><article><span>{item.sport} / {item.format==="GUIDE"?"NEWSROOM GUIDE":item.format==="OPINION"?"EDITORIAL OPINION":"SOURCE REPORT"}</span><h1>{item.title}</h1><div className="article-meta"><b>{item.source}</b><small><Clock3/>{published}</small></div>{item.image&&<figure className="newswire-photo"><ReportImage src={item.image} sport={item.sport} sizes="(max-width:760px) 100vw, 900px"/><figcaption>Article image supplied by {item.source}</figcaption></figure>}<p className="standfirst">{item.excerpt}</p>{item.content?.map((paragraph,index)=><p key={index}>{paragraph}</p>)}{item.url.startsWith("http")&&<details className="article-sources"><summary>Publisher attribution</summary><p>This summary is archived from {item.source}. Reporting rights remain with the publisher.</p><a href={item.url} target="_blank" rel="noreferrer">Original source record</a></details>}<Related category={item.sport}/></article></main>;
 }
 
 async function CompetitionPage({ slug }: { slug: string }) {

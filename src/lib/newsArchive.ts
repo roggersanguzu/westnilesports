@@ -14,7 +14,7 @@ export function classifyNews(item:Pick<LocalNewsItem,"title"|"sport">){
   return "news";
 }
 export function archiveItem(row:Record<string,unknown>):LocalNewsItem{
-  return {id:String(row.externalId),source:String(row.source),sport:String(row.sport),title:String(row.title),excerpt:String(row.excerpt||""),url:String(row.url),publishedAt:row.publishedAt?new Date(String(row.publishedAt)).toISOString():"",category:String(row.category),format:String(row.format),content:Array.isArray(row.content)?row.content.map(String):[],views:Number(row.views||0)};
+  return {image:String(row.image||""),id:String(row.externalId),source:String(row.source),sport:String(row.sport),title:String(row.title),excerpt:String(row.excerpt||""),url:String(row.url),publishedAt:row.publishedAt?new Date(String(row.publishedAt)).toISOString():"",category:String(row.category),format:String(row.format),content:Array.isArray(row.content)?row.content.map(String):[],views:Number(row.views||0)};
 }
 export async function archivedNews(sport?:string){
   await connectMongo();
@@ -35,6 +35,8 @@ export async function archiveFeed(sport:string|undefined,fetcher:()=>Promise<Fee
     if(lock){try{
       const payload=await fetcher();
       if(payload.items.length)await NewsRecord.bulkWrite(payload.items.map(item=>({updateOne:{filter:{externalId:item.id},update:{$setOnInsert:{externalId:item.id,source:item.source,sport:item.sport,title:item.title,excerpt:item.excerpt.split(/\s+/).slice(0,25).join(" "),url:item.url,publishedAt:Number.isNaN(Date.parse(item.publishedAt))?null:new Date(item.publishedAt),category:classifyNews(item),format:"REPORT",status:"PUBLISHED",editorialOverride:false,revision:0}},upsert:true}})),{ordered:false});
+      const withImages=payload.items.filter(item=>item.image);
+      if(withImages.length)await NewsRecord.bulkWrite(withImages.map(item=>({updateOne:{filter:{externalId:item.id,editorialOverride:{$ne:true}},update:{$set:{image:item.image}}}})),{ordered:false});
       await NewsSyncState.updateOne({scope},{$set:{checkedAt:new Date(payload.checkedAt),health:payload.health}});
     }finally{await NewsSyncState.updateOne({scope},{$set:{lockUntil:new Date(0)}});}}
   }

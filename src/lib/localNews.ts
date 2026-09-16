@@ -1,4 +1,5 @@
 import "server-only";
+import {feedImage} from "@/lib/feedImage";
 import {archiveFeed} from "@/lib/newsArchive";
 import { createHash } from "crypto";
 
@@ -10,6 +11,7 @@ export type LocalNewsItem = {
   excerpt: string;
   url: string;
   publishedAt: string;
+  image?: string;
   category?:string;format?:string;content?:string[];views?:number;
 };
 
@@ -77,7 +79,7 @@ export async function fetchLocalNews(sport?: string) {
     const items: LocalNewsItem[] = source.type === "rss"
       ? [...body.matchAll(/<item[^>]*>([\s\S]*?)<\/item>/gi)].slice(0,10).map((match) => {
           const url = tag(match[1], "link");
-          return { id:idFor(url), source:source.source, sport:source.sport, title:tag(match[1], "title"), excerpt:clip(tag(match[1], "description")), url, publishedAt:tag(match[1], "pubDate") };
+          return { id:idFor(url), source:source.source, sport:source.sport, title:tag(match[1], "title"), excerpt:clip(tag(match[1], "description")), url, publishedAt:tag(match[1], "pubDate"), image:feedImage(match[1],url) };
         }).filter((item) => item.title && /^https?:\/\//i.test(item.url))
       : [...body.matchAll(/<a[^>]+href=["']([^"']*\/news\/[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map((match) => {
           const url = new URL(match[1], source.url).toString();

@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages, react/no-unescaped-entities */
 
 import Image from "next/image";
+import ReportImage from "@/components/ReportImage";
 import SportSymbol from "@/components/SportSymbol";
 import PhotoCredit from "@/components/PhotoCredit";
 import {editorialImage,heroPhoto,sportPhoto} from "@/lib/editorialMedia";
@@ -32,7 +33,7 @@ import {
 } from "lucide-react";
 
 type MatchItem = { id:string;sport:string;league:string;state:string;clock:string;home:string;away:string;a:string;b:string;sa:string;sb:string;source:string;href?:string };
-type FeedItem = { id:string;source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
+type FeedItem = { image?:string;id:string;source:string;sport:string;title:string;excerpt:string;url:string;publishedAt:string };
 type HeroContent = { eyebrow:string;title:string;summary:string;image:string;href:string };
 type StandingItem = { position:string;team:string;played:string;difference:string;points:string };
 const initialMatches: MatchItem[] = [];
@@ -149,7 +150,7 @@ export default function Home() {
     slug:item.id, href:newsHref(item), category:item.sport, title:item.title, summary:item.excerpt,
     publishedAt:item.publishedAt,
     time:item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleDateString("en-UG") : "Source archive",
-    read:"Read summary", art:item.sport.toLowerCase(), image:"",
+    read:`Via ${item.source}`, art:item.sport.toLowerCase(), image:item.image||"",
   }))], [hero.image,"/images/uganda/arua-stadium.webp",...sports.map(s=>sportPhoto(s.name)?.src||"")]), [newsroomStories,externalNews,hero.image]);
 
   useEffect(() => {
@@ -483,12 +484,7 @@ export default function Home() {
         <div className="lead-grid">
           {stories[0]&&<a className="lead-story" href={stories[0].href||`/stories/${stories[0].slug}`}>
             <div className={`lead-image ${stories[0].image?"":"editorial-no-photo"}`}>
-              {stories[0].image ? <Image
-                src={stories[0].image}
-                alt=""
-                fill
-                sizes="(max-width: 760px) 100vw, 600px"
-              /> : <><SportSymbol sport={stories[0].category}/><b>THE LATEST<br/>FROM OUR GAME.</b></>}
+              {stories[0].image ? <ReportImage src={stories[0].image} sport={stories[0].category} sizes="(max-width: 760px) 100vw, 600px"/> : <><SportSymbol sport={stories[0].category}/><b>THE LATEST<br/>FROM OUR GAME.</b></>}
               <span>{stories[0].category}</span>
             </div>
             <div>
@@ -510,7 +506,7 @@ export default function Home() {
                 className="brief"
                 key={story.slug}
               >
-                {story.image ? <div className={`mini-art art-${story.art}`}><Image src={story.image} alt="" fill sizes="118px" /></div> : <div className="brief-symbol"><SportSymbol sport={story.category}/></div>}
+                {story.image ? <div className={`mini-art art-${story.art}`}><ReportImage src={story.image} sport={story.category} sizes="118px"/></div> : <div className="brief-symbol"><SportSymbol sport={story.category}/></div>}
                 <section>
                   <span>{story.category}</span>
                   <h3>{story.title}</h3>
@@ -772,7 +768,7 @@ export default function Home() {
         </div>
       </section>
 
-      {stories.length>4&&<section className="external-desk inner" data-reveal><header><span>MORE FROM UGANDA</span><h2>Beyond the headlines</h2><p>Continue through the latest reports from across the national game.</p></header><div>{stories.slice(4,10).map(item=><a href={item.href||`/stories/${item.slug}`} key={item.slug}><div className="wire-source"><span>{item.category}</span></div><h3>{item.title}</h3>{item.summary&&<p>{item.summary}</p>}<small><time>{item.time}</time><em>Read report <ArrowRight/></em></small></a>)}</div></section>}
+      {stories.length>4&&<section className="external-desk inner" data-reveal><header><span>MORE FROM UGANDA</span><h2>Beyond the headlines</h2><p>Continue through the latest reports from across the national game.</p></header><div>{stories.slice(4,10).map(item=><a href={item.href||`/stories/${item.slug}`} key={item.slug}>{item.image&&<div className="wire-photo"><ReportImage src={item.image} sport={item.category} sizes="(max-width:760px) 100vw, 400px"/></div>}<div className="wire-source"><span>{item.category}</span></div><h3>{item.title}</h3>{item.summary&&<p>{item.summary}</p>}<small><time>{item.time}</time><em>Read report <ArrowRight/></em></small></a>)}</div></section>}
 
       <section className="newsletter inner" id="newsletter" data-reveal>
         <div>
