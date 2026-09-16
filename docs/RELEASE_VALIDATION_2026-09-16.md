@@ -14,3 +14,9 @@ Ten distinct Ugandan archive photographs replace generic fallback imagery. Local
 - Desktop and mobile screenshots inspected. Final follow-up corrects punctuation in header/loading text only.
 
 This validates the local production build. No hosting deployment was performed. Production secrets, database connectivity, external media services and performance still need verification in the hosting environment; see the README deployment instructions. The 12 September report records earlier environment, dependency and load checks and should not be read as a new run of those checks.
+
+## Photo-card follow-up
+
+Eight homepage sport cards now use the existing distinct, credited Ugandan archive images. Their photos are reserved in the homepage feed to prevent repetition across sections. Card text wraps, the smallest screens use one column, keyboard focus is visible, and entrance/hover effects respect reduced-motion preferences. Facebook profile and photo URLs could not be retrieved (fetch failure/throttling); no Man Chocho photographs or unverified post claims were imported.
+
+Validation: production build, ESLint and four unit tests passed. Three targeted browser tests passed, covering homepage uniqueness, eight sport desks, credit links, card text at 320/390/768/1024/1440px, image loading, keyboard focus and motion preferences. Temporary Playwright output is now excluded from ESLint to avoid a directory-removal race during concurrent checks. The earlier full 19-test result above belongs to the preceding redesign run.

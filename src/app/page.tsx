@@ -4,7 +4,7 @@
 import Image from "next/image";
 import SportSymbol from "@/components/SportSymbol";
 import PhotoCredit from "@/components/PhotoCredit";
-import {editorialImage,heroPhoto} from "@/lib/editorialMedia";
+import {editorialImage,heroPhoto,sportPhoto} from "@/lib/editorialMedia";
 import {homepageFeed} from "@/lib/homepageFeed";
 import {newsHref} from "@/lib/newsLinks";
 import { optimizedMediaUrl } from "@/lib/media";
@@ -150,7 +150,7 @@ export default function Home() {
     publishedAt:item.publishedAt,
     time:item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleDateString("en-UG") : "Source archive",
     read:"Read summary", art:item.sport.toLowerCase(), image:"",
-  }))], [hero.image,"/images/uganda/arua-stadium.webp"]), [newsroomStories,externalNews,hero.image]);
+  }))], [hero.image,"/images/uganda/arua-stadium.webp",...sports.map(s=>sportPhoto(s.name)?.src||"")]), [newsroomStories,externalNews,hero.image]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -669,6 +669,7 @@ export default function Home() {
           <div className="sport-grid">
             {sports.map((s, index) => {
               const liveCount = liveSportCounts[s.name.toLowerCase()] || 0;
+              const photo = sportPhoto(s.name);
               return (
               <a
                 href={`/sports/${s.name.toLowerCase()}`}
@@ -676,12 +677,12 @@ export default function Home() {
                 key={s.name}
               >
                 <span className="sport-photo">
-                  <SportSymbol sport={s.name}/>
+                  {photo ? <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 479px) 100vw, (max-width: 760px) 50vw, (max-width: 1100px) 33vw, 25vw"/> : <SportSymbol sport={s.name}/>}
                   <b>{String(index + 1).padStart(2,"0")}</b>
                   <i><span /> {liveCount ? "Updating live" : "Coverage desk"}</i>
                 </span>
                 <div className="sport-copy">
-                  <span>West Nile Sports</span>
+                  {photo && <span className="sport-archive-label">Archive photography</span>}
                   <h3>{s.name}</h3>
                   <p>{s.detail}</p>
                   <footer><small>{liveCount ? `${liveCount} current source updates` : s.count}</small><strong>Explore <ArrowRight /></strong></footer>
@@ -690,6 +691,7 @@ export default function Home() {
               );
             })}
           </div>
+          <a className="sports-photo-credits" href="/image-credits">Photographers, sources and image licences <ArrowRight size={14}/></a>
         </div>
       </section>
 

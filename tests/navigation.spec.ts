@@ -36,6 +36,39 @@ test("sport desks use credited local photos and compact navigation fits mobile",
   await expect(page.getByRole("navigation",{name:"Main navigation"})).toBeVisible();
 });
 
+test("photo sport cards fit small phones through desktop and respect reduced motion",async({page})=>{
+  await page.goto("/");
+  const cards=page.locator(".sports-hub .sport-tile");
+  await expect(cards).toHaveCount(10);
+  await expect(cards.locator("img")).toHaveCount(8);
+  for(const width of [320,390,768,1024,1440]){
+    await page.setViewportSize({width,height:900});
+    await cards.first().scrollIntoViewIfNeeded();
+    if(width<480){
+      const photo=await cards.first().locator(".sport-photo").boundingBox();
+      const copy=await cards.first().locator(".sport-copy").boundingBox();
+      expect(photo!.y+photo!.height).toBeLessThanOrEqual(copy!.y+1);
+    }
+    expect(await cards.evaluateAll(nodes=>nodes.every(node=>{
+      const card=node.getBoundingClientRect();
+      return [...node.querySelectorAll("h3,p,footer")].every(child=>{
+        const box=child.getBoundingClientRect();
+        return child.scrollWidth<=child.clientWidth+1 && box.left>=card.left && box.right<=card.right+1;
+      });
+    })),`Text fits at ${width}px`).toBe(true);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect.poll(()=>cards.first().locator("img").evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.screenshot({path:"test-results/photo-cards-mobile.png"});
+  await cards.first().focus();
+  expect(await cards.first().evaluate(node=>getComputedStyle(node).outlineStyle)).toBe("solid");
+  expect(await cards.first().evaluate(node=>getComputedStyle(node).transitionDuration)).toBe("0s");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  expect(await page.locator("#sports").evaluate(node=>getComputedStyle(node).animationName)).toBe("editorial-arrive");
+});
+
 test("deployment health and branded browser assets are available",async({request})=>{
   const health=await request.get("/api/health");
   expect(health.status()).toBe(200);
