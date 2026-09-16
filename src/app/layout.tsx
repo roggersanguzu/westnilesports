@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Oswald } from "next/font/google";
 import "./globals.css";
+import "./editorial.css";
 import PreferencesProvider from "@/components/PreferencesProvider";
 import WhatsAppSupport from "@/components/WhatsAppSupport";
 import PageAnalytics from "@/components/PageAnalytics";
@@ -36,10 +37,10 @@ export const metadata: Metadata = {
       "Independent reporting, fixtures, results and analysis for West Nile leagues, district football and Uganda sport.",
     images: [
       {
-        url: "/images/west-nile-hero.png",
-        width: 1672,
-        height: 939,
-        alt: "West Nile football under the floodlights",
+        url: "/images/uganda/buganda-football.webp",
+        width: 1600,
+        height: 1060,
+        alt: "Ugandan football at the 2025 Bika third-place play-off",
       },
     ],
   },
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@westnilesports",
     creator: "@westnilesports",
-    images: ["/images/west-nile-hero.png"],
+    images: ["/images/uganda/buganda-football.webp"],
   },
   icons: { icon: [{ url: "/favicon.ico", sizes: "16x16 32x32 48x48" }, { url: "/favicon-32.png", sizes: "32x32", type: "image/png" }] },
   category: "sports",

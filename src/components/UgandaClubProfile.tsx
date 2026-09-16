@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import {editorialImage} from "@/lib/editorialMedia";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarDays, MapPin, ShieldCheck, Shirt, Trophy, Users } from "lucide-react";
 
@@ -48,7 +49,7 @@ export default function UgandaClubProfile({ clubId, editorial }: { clubId: strin
     </header>
     <section className="club-profile-body">
       <div className="club-stat-ribbon"><span><Trophy /><b>{club.competitions.length}</b><small>listed competitions</small></span><span><Users /><b>{profile.players.length}</b><small>registered squad records</small></span><span><ShieldCheck /><b>Official</b><small>attributed source</small></span></div>
-      {editorial && <article className="club-editorial">{editorial.imageUrl && <img src={editorial.imageUrl} alt="" />}<div><span>{editorial.eyebrow || "WEST NILE SPORTS CLUB DESK"}</span><h2>{editorial.title}</h2><p>{editorial.summary}</p>{editorial.content?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></article>}
+      {editorial && <article className="club-editorial">{editorialImage(editorial.imageUrl) && <img src={editorialImage(editorial.imageUrl)} alt="" />}<div><span>{editorial.eyebrow || "WEST NILE SPORTS CLUB DESK"}</span><h2>{editorial.title}</h2><p>{editorial.summary}</p>{editorial.content?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></article>}
       <div className="club-profile-columns">
         <article><header><span>COMPETITION STATUS</span><h2>Current pathways</h2></header><div className="club-competition-list">{club.competitions.map((competition) => <a href={`/latest?q=${encodeURIComponent(competition.name)}`} key={competition.id}><Trophy /><span><b>{competition.name}</b><small>{competition.level}</small></span><ArrowUpRight /></a>)}</div></article>
         <aside><header><span>OFFICIAL RECORDS</span><h2>Club desk</h2></header>{[["fixtures",`/scores?view=fixtures&team=${encodeURIComponent(club.name)}`],["players","#club-squad"],["reporting",`/local?q=${encodeURIComponent(club.name.replace(/ FC$/,""))}`]].map(([label,href])=><a href={href} key={label}>{label==="fixtures"?<CalendarDays/>:label==="players"?<Users/>:<Shirt/>}<span>{label}<small>Explore on West Nile Sports</small></span><ArrowUpRight/></a>)}</aside>

@@ -1,7 +1,10 @@
 import Image from "next/image";
+import PublicNav from "@/components/PublicNav";
+import SportSymbol from "@/components/SportSymbol";
+import {editorialImage} from "@/lib/editorialMedia";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { connectMongo } from "@/lib/mongodb";
 import { ContentEntry } from "@/models/ContentEntry";
 import { Article } from "@/models/Article";
@@ -96,10 +99,11 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
   const [eyebrow, title, intro] = stored && !type && !sport && !q && !(section==="scores"&&view) && !(section==="competitions"&&league) ? [stored.eyebrow || fallback[0], stored.title, stored.summary] : tailored;
   const cards = publishedCards.length ? publishedCards : section === "fan-zone" ? fanCards : section === "sports" ? sportCards : reporting;
   return <main className="section-landing">
-    <nav><Link href="/"><ArrowLeft /> Back to West Nile Sports</Link><span>Independent sport journalism</span><div id="preference-slot" aria-label="Theme and language controls" /></nav>
-    <header><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div><Image src={stored?.image?.url || (section === "fan-zone" ? "/images/community-sport.jpg" : section === "clubs" ? "/images/west-nile-football-hero-v2.png" : "/images/west-nile-multisport-editorial.png")} alt="West Nile sport coverage" fill priority sizes="100vw" /></header>
+    <PublicNav active={section}/>
+    <header className="section-masthead"><div><span>{eyebrow}</span><h1>{title}</h1><p>{intro}</p></div>{editorialImage(stored?.image?.url)&&<Image src={editorialImage(stored?.image?.url)} alt={title} fill priority sizes="100vw"/>}<b className="masthead-mark" aria-hidden="true">WNS / {section.toUpperCase()}</b></header>
+
     {["latest", "local", "trending", "grassroots"].includes(section) ? <NewsBrowser key={`${section}-${type}-${q}-${sport}`} section={section} initialType={type} initialQuery={q} sport={sport} /> : section === "fan-zone" ? <FanHub/> : section === "venues" ? <VenueDirectory/> : section === "competitions" && !league ? <CompetitionDirectory/> : section === "clubs" ? <UgandaClubDirectory /> : ["competitions", "scores", "tables"].includes(section) ? <LocalLeagueCentre key={`${league}-${view}-${section}`} initialLeague={league} initialTeam={team} initialTab={section === "tables" ? "standings" : section === "scores" && ["live", "fixtures", "results", "standings"].includes(view || "") ? view : section === "scores" ? "results" : "summary"} /> : policy[section] ? <article className="section-policy">{(stored?.content?.length?stored.content:policy[section]).map((text) => <p key={text}>{text}</p>)}<Link href="/contact">Contact our team <ArrowRight /></Link></article> :
-      <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div><Image src={card.image} alt="" fill sizes="(max-width: 760px) 100vw, 33vw" /></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}
+      <section className="section-card-grid">{cards.map((card) => <Link href={card.href} className="section-card" key={card.href}><div className="section-sport-symbol"><SportSymbol sport={card.title}/></div><span>{card.label}</span><h2>{card.title}</h2><p>{card.summary}</p><b>Open coverage <ArrowRight /></b></Link>)}</section>}
     {section === "venues" && <aside className="section-note"><MapPin /> Venue details are checked with organisers before matchday. Confirm late access changes with the host club.</aside>}
   </main>;
 }

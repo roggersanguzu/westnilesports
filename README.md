@@ -52,3 +52,9 @@ The supplied official logo is `public/images/official-logo-source.png`. The leop
 ## Source policy
 
 Third-party links remain attributed to their publishers. Missing local results are never guessed. Authorised newsroom users can publish verified competition, team, venue and homepage content through the role-based dashboard.
+
+## Editorial layout and photography
+
+The homepage begins with the hero, followed by latest reporting, the match centre and standings, regional coverage, sport desks and supporter tools. Reporting stays newest first. Repeated headlines and destinations are removed before assigning stories to sections; duplicate story photographs are suppressed rather than replaced with unrelated stock images.
+
+Public section and sport pages share navigation. Historical stock and generated fallback photos in older database seeds are excluded by `src/lib/editorialMedia.ts`. Sport desks use the documented archive photographs in `src/lib/photoCredits.json`; hockey and motorsport use a typographic header until suitable licensed photography is available. Imported photos are served locally as WebP, with authors, original sources, licences and derivative notices on `/image-credits`. These photos illustrate their documented sport or place, not the event described by an unrelated headline.

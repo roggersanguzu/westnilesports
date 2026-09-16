@@ -2,6 +2,10 @@
 /* eslint-disable @next/next/no-html-link-for-pages, react/no-unescaped-entities */
 
 import Image from "next/image";
+import SportSymbol from "@/components/SportSymbol";
+import PhotoCredit from "@/components/PhotoCredit";
+import {editorialImage,heroPhoto} from "@/lib/editorialMedia";
+import {homepageFeed} from "@/lib/homepageFeed";
 import {newsHref} from "@/lib/newsLinks";
 import { optimizedMediaUrl } from "@/lib/media";
 import { useEffect, useMemo, useState } from "react";
@@ -46,61 +50,61 @@ const sports = [
   {
     name: "Football",
     detail: "Fixtures, tables and analysis",
-    image: "/images/football-report.jpg",
+    image: "",
     count: "Live coverage desk",
   },
   {
     name: "Volleyball",
     detail: "Regional league and schools",
-    image: "/images/volleyball-report.jpg",
+    image: "",
     count: "Live coverage desk",
   },
   {
     name: "Basketball",
     detail: "Community courts and Uganda leagues",
-    image: "/images/basketball-report.jpg",
+    image: "",
     count: "Live coverage desk",
   },
   {
     name: "Athletics",
     detail: "Track, road and field",
-    image: "/images/athletics-report.jpg",
+    image: "",
     count: "Live coverage desk",
   },
   {
     name: "Rugby",
     detail: "West Nile clubs and Uganda rugby",
-    image: "/images/rugby-west-nile-editorial.jpg",
+    image: "",
     count: "Live coverage desk",
   },
   {
     name: "Netball",
     detail: "Community and elite game",
-    image: "/images/netball-west-nile-editorial.jpg",
+    image: "",
     count: "Live coverage desk",
   },
   {
     name: "Hockey",
     detail: "Uganda league and schools development",
-    image: "/images/uganda-hockey-editorial.png",
+    image: "",
     count: "Uganda coverage desk",
   },
   {
     name: "Tennis",
     detail: "Junior pathways and community courts",
-    image: "/images/uganda-tennis-editorial.png",
+    image: "",
     count: "Uganda coverage desk",
   },
   {
     name: "Boxing",
     detail: "Local fighters and results",
-    image: "/images/boxing-report.jpg",
+    image: "",
     count: "Live coverage desk",
   },
   {
     name: "Motorsport",
     detail: "Ugandan rally and northern crews",
-    image: "/images/motorsport-report.jpg",
+    image: "",
     count: "Live coverage desk",
   },
 ];
@@ -108,6 +112,8 @@ const sports = [
 function Mark() {
   return (
     <Image
+      priority
+      unoptimized
       className="official-logo"
       src="/images/official-logo-source.png"
       alt="West Nile Sports"
@@ -134,18 +140,17 @@ export default function Home() {
   const [notice, setNotice] = useState("");
   const [matches, setMatches] = useState(initialMatches);
   const [newsroomStories, setStories] = useState(initialStories);
-  const [hero, setHero] = useState<HeroContent>({eyebrow:"THE HOME OF WEST NILE SPORT",title:"Where our game belongs.",summary:"Follow the clubs, athletes and communities carrying West Nile from district grounds into Uganda's national competitions.",image:"/images/west-nile-football-hero-v2.png",href:"/competitions"});
+  const [hero, setHero] = useState<HeroContent>({eyebrow:"THE HOME OF WEST NILE SPORT",title:"Where our game belongs.",summary:"Follow the clubs, athletes and communities carrying West Nile from district grounds into Uganda's national competitions.",image:heroPhoto.src,href:"/competitions"});
   const [homeStandings, setHomeStandings] = useState<StandingItem[]>([]);
   const [externalNews, setExternalNews] = useState<FeedItem[]>([]);
-  const [sourceHealth, setSourceHealth] = useState<{source:string;sport:string;status:string;items:number}[]>([]);
   const [wireLoading, setWireLoading] = useState(true);
 
-  const stories = useMemo(() => [...newsroomStories, ...externalNews.map((item):StoryCard => ({
+  const stories = useMemo(() => homepageFeed([...newsroomStories, ...externalNews.map((item):StoryCard => ({
     slug:item.id, href:newsHref(item), category:item.sport, title:item.title, summary:item.excerpt,
     publishedAt:item.publishedAt,
     time:item.publishedAt && !Number.isNaN(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleDateString("en-UG") : "Source archive",
-    read:"Read summary", art:"football", image:"/images/community-sport.jpg",
-  }))].sort((a,b)=>(Date.parse(b.publishedAt||"")||0)-(Date.parse(a.publishedAt||"")||0)).slice(0,6), [newsroomStories,externalNews]);
+    read:"Read summary", art:item.sport.toLowerCase(), image:"",
+  }))], [hero.image,"/images/uganda/arua-stadium.webp"]), [newsroomStories,externalNews,hero.image]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -191,7 +196,7 @@ export default function Home() {
                   : "Recently",
                 read: "Published report",
                 art: (article.sport || "world").toLowerCase(),
-                image: optimizedMediaUrl(article.media?.[0]?.url || "/images/football-report.jpg", 1200),
+                image: optimizedMediaUrl(editorialImage(article.media?.[0]?.url), 1200),
               }),
             ),
           );
@@ -204,7 +209,7 @@ export default function Home() {
   useEffect(()=>{
     fetch("/api/content?kind=HOMEPAGE&slug=home-hero").then(response=>response.ok?response.json():null).then(data=>{
       const entry=data?.entries?.[0];
-      if(entry)setHero({eyebrow:entry.eyebrow||"THE HOME OF WEST NILE SPORT",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(entry.image?.url||"/images/west-nile-football-hero-v2.png",1800),href:entry.related?.[0]?.href||"/competitions"});
+      if(entry)setHero({eyebrow:entry.eyebrow||"THE HOME OF WEST NILE SPORT",title:entry.title,summary:entry.summary,image:optimizedMediaUrl(editorialImage(entry.image?.url)||heroPhoto.src,1800),href:entry.related?.[0]?.href||"/competitions"});
     }).catch(()=>{});
   },[]);
 
@@ -223,7 +228,7 @@ export default function Home() {
     return () => stream.close();
   }, []);
   useEffect(() => {
-    const refresh = () => fetch("/api/local-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items.map((item:FeedItem)=>({...item,title:readableFeedText(item.title),excerpt:readableFeedText(item.excerpt)}))); if(data?.health)setSourceHealth(data.health); }).catch(() => {}).finally(()=>setWireLoading(false));
+    const refresh = () => fetch("/api/local-news").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.items) setExternalNews(data.items.map((item:FeedItem)=>({...item,title:readableFeedText(item.title),excerpt:readableFeedText(item.excerpt)}))); }).catch(() => {}).finally(()=>setWireLoading(false));
     refresh();
     const timer=window.setInterval(refresh,60000);
     return()=>window.clearInterval(timer);
@@ -281,8 +286,8 @@ export default function Home() {
     const index = [
       ...stories.map((story) => ({ title: story.title, meta: story.category, href: story.href||`/stories/${story.slug}`, image: story.image })),
       ...sports.map((sport) => ({ title: sport.name, meta: sport.detail, href: `/sports/${sport.name.toLowerCase()}`, image: sport.image })),
-      { title: "Uganda club directory", meta: "Clubs, districts, competitions and squads", href: "/clubs", image: "/images/football-report.jpg" },
-      ...matches.map((match) => ({ title: `${match.home} v ${match.away}`, meta: `${match.league} · ${match.state}`, href: match.href || `/matches/${match.id}`, image: "/images/football-report.jpg" })),
+      { title: "Uganda club directory", meta: "Clubs, districts, competitions and squads", href: "/clubs", image: "" },
+      ...matches.map((match) => ({ title: `${match.home} v ${match.away}`, meta: `${match.league} · ${match.state}`, href: match.href || `/matches/${match.id}`, image: "" })),
     ];
     if (!term) return index.slice(0, 6);
     return index.filter((item) => `${item.title} ${item.meta}`.toLowerCase().includes(term)).slice(0, 8);
@@ -312,7 +317,7 @@ export default function Home() {
             </label>
             <div className="search-results">
               <small>{searchQuery ? `${searchResults.length} matching results` : "Popular coverage"}</small>
-              {searchResults.map((result) => <a href={result.href} key={result.href}><Image src={result.image} alt="" width={72} height={52} /><span><b>{result.title}</b><em>{result.meta}</em></span><ArrowRight /></a>)}
+              {searchResults.map((result) => <a href={result.href} key={result.href}><span className="search-symbol"><Search size={20}/></span><span><b>{result.title}</b><em>{result.meta}</em></span><ArrowRight /></a>)}
               {!searchResults.length && <p>No coverage matches that search. Try a club, sport, competition or district.</p>}
             </div>
           </div>
@@ -321,11 +326,11 @@ export default function Home() {
 
       <div className="topline">
         <span>
-          <Zap size={12} fill="currentColor" /> BREAKING
+          <Zap size={12} fill="currentColor" /> WEST NILE
         </span>
-        <p>West Nile Regional League registration opens this week</p>
+        <p>Uganda?s national leagues. Our local game.</p>
         <a href="/competitions?league=west-nile-regional">
-          Read report <ArrowRight size={13} />
+          Explore leagues <ArrowRight size={13} />
         </a>
       </div>
       <header className="nav-shell">
@@ -438,6 +443,32 @@ export default function Home() {
         </nav>
       </header>
 
+      <section id="home" className="hero inner" data-reveal>
+        <Image src={hero.image} alt={hero.image===heroPhoto.src?"Nsenene and Kkobe clans playing in the 2025 Bika football third-place play-off in Uganda":hero.title} fill priority sizes="(max-width: 800px) 100vw, 1180px" />
+        <div className="hero-shade" />
+        <div className="hero-copy">
+          <span className="eyebrow"><span /> {hero.eyebrow}</span>
+          <h1>{hero.title}</h1>
+          <p>{hero.summary}</p>
+          <a href={hero.href}>Open local coverage <ArrowRight size={18} /></a>
+          <div className="story-info"><span>WEST NILE SPORTS DESK</span><span><Clock3 size={13} /> UPDATED BY THE NEWSROOM</span></div>
+          <div className="hero-local-index"><span><b>12+</b> districts and Arua City</span><span><b>5</b> football levels</span><span><b>10</b> local sport desks</span></div>
+        </div>
+        <PhotoCredit src={hero.image}/>
+        <a className="watch" href="#scores"><span><Play size={18} fill="currentColor" /></span>Open match centre</a>
+      </section>
+
+      <nav className="home-jump-nav inner" aria-label="Explore this page"><a href="#latest">Latest reports</a><a href="#scores">Match centre</a><a href="#standings">Standings</a><a href="#sports">Sport desks</a><a href="#features">Supporter space</a></nav>
+
+      <section className="ticker inner" aria-label="Regional newswire">
+        <span>NEWSWIRE</span>
+        <div>
+          <a href="/competitions?league=big-league"><b>01</b> FUFA Big League</a><i />
+          <a href="/grassroots"><b>02</b> Schools and grassroots coverage</a><i />
+          <a href="/latest?type=transfers"><b>03</b> The Uganda transfer desk</a>
+        </div>
+      </section>
+
       <section className="latest inner" id="latest" data-reveal>
         <div className="section-title">
           <div>
@@ -448,15 +479,16 @@ export default function Home() {
             View all reporting <ArrowRight size={16} />
           </a>
         </div>
+        {!stories.length&&<p className="reporting-state" role="status">{wireLoading?"Loading the latest reports?":"The newsroom is preparing the next update. Explore fixtures and sport desks below."}</p>}
         <div className="lead-grid">
           {stories[0]&&<a className="lead-story" href={stories[0].href||`/stories/${stories[0].slug}`}>
-            <div className="lead-image">
-              <Image
+            <div className={`lead-image ${stories[0].image?"":"editorial-no-photo"}`}>
+              {stories[0].image ? <Image
                 src={stories[0].image}
                 alt=""
                 fill
-                sizes="700px"
-              />
+                sizes="(max-width: 760px) 100vw, 600px"
+              /> : <><SportSymbol sport={stories[0].category}/><b>THE LATEST<br/>FROM OUR GAME.</b></>}
               <span>{stories[0].category}</span>
             </div>
             <div>
@@ -478,9 +510,7 @@ export default function Home() {
                 className="brief"
                 key={story.slug}
               >
-                <div className={`mini-art art-${story.art}`}>
-                  <Image src={story.image} alt="" fill sizes="118px" />
-                </div>
+                {story.image ? <div className={`mini-art art-${story.art}`}><Image src={story.image} alt="" fill sizes="118px" /></div> : <div className="brief-symbol"><SportSymbol sport={story.category}/></div>}
                 <section>
                   <span>{story.category}</span>
                   <h3>{story.title}</h3>
@@ -492,29 +522,6 @@ export default function Home() {
               </a>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="hero inner" data-reveal>
-        <Image src={hero.image} alt={hero.title} fill priority sizes="(max-width: 800px) 100vw, 1180px" />
-        <div className="hero-shade" />
-        <div className="hero-copy">
-          <span className="eyebrow"><span /> {hero.eyebrow}</span>
-          <h1>{hero.title}</h1>
-          <p>{hero.summary}</p>
-          <a href={hero.href}>Open local coverage <ArrowRight size={18} /></a>
-          <div className="story-info"><span>WEST NILE SPORTS DESK</span><span><Clock3 size={13} /> UPDATED BY THE NEWSROOM</span></div>
-          <div className="hero-local-index"><span><b>12+</b> districts and Arua City</span><span><b>5</b> football levels</span><span><b>10</b> local sport desks</span></div>
-        </div>
-        <a className="watch" href="#scores"><span><Play size={18} fill="currentColor" /></span>Open match centre</a>
-      </section>
-
-      <section className="ticker inner" aria-label="Regional newswire">
-        <span>NEWSWIRE</span>
-        <div>
-          <a href="/local?q=Calvary"><b>01</b> Calvary FC prepare for the Big League</a><i />
-          <a href="/grassroots"><b>02</b> School championships return across the region</a><i />
-          <a href="/latest?type=transfers"><b>03</b> Regional transfer centre is open</a>
         </div>
       </section>
 
@@ -596,6 +603,96 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="standings" className="standings-section" data-reveal>
+        <div className="inner standings-grid">
+          <div>
+            <span className="kicker">COMPETITION CENTRE</span>
+            <h2>Regional table</h2>
+            <p>
+              Follow form, movement and the race for promotion through the
+              season.
+            </p>
+            <a href="/tables">
+              View complete table <ArrowRight />
+            </a>
+          </div>
+          <div className="table-card">
+            <header>
+              <b>FUFA Big League</b>
+              <span>Published competition table</span>
+            </header>
+            <div className="table-head">
+              <span>POS</span>
+              <span>CLUB</span>
+              <span>P</span>
+              <span>GD</span>
+              <span>PTS</span>
+            </div>
+            {homeStandings.map((r, i) => (
+              <a
+                href={`/clubs?q=${encodeURIComponent(r.team)}`}
+                className="table-row"
+                key={r.team}
+              >
+                <span className={i < 2 ? "up" : ""}>{r.position}</span>
+                <span>
+                  <i className={`team-logo t${i}`}>{r.team.slice(0, 2)}</i>
+                  {r.team}
+                </span>
+                <span>{r.played}</span>
+                <span>{r.difference}</span>
+                <strong>{r.points}</strong>
+              </a>
+            ))}
+            {!homeStandings.length && <a className="table-row" href="/competitions?league=big-league"><span>•</span><span>Checking the published Big League table</span><span /><span /><strong>Open</strong></a>}
+          </div>
+        </div>
+      </section>
+
+
+      <section className="regional-spotlight inner" aria-labelledby="region-title" data-reveal>
+        <figure><Image src="/images/uganda/arua-stadium.webp" alt="Archive street view of the stadium in Arua" fill sizes="(max-width: 760px) 100vw, 560px"/><figcaption><PhotoCredit src="/images/uganda/arua-stadium.webp"/></figcaption></figure>
+        <div><span className="kicker">ROOTED IN THE REGION</span><h2 id="region-title">From our grounds.<br/>To the national game.</h2><p>Follow the clubs, school teams and local competitions that give West Nile its sporting identity.</p><nav aria-label="District coverage">{["Arua","Nebbi","Moyo","Yumbe","Koboko","Adjumani"].map(district=><a key={district} href={`/local?q=${district}`}>{district}<ArrowRight size={14}/></a>)}</nav><a className="region-all" href="/local">All West Nile reporting <ArrowRight size={16}/></a></div>
+      </section>
+
+      <section className="sports-hub" id="sports" data-reveal>
+        <div className="inner">
+          <div className="section-title light-title">
+            <div>
+              <span>EVERY GAME MATTERS</span>
+              <h2>Sport across West Nile</h2>
+            </div>
+            <a href="/sports">
+              Explore every sport <ArrowRight />
+            </a>
+          </div>
+          <div className="sport-grid">
+            {sports.map((s, index) => {
+              const liveCount = liveSportCounts[s.name.toLowerCase()] || 0;
+              return (
+              <a
+                href={`/sports/${s.name.toLowerCase()}`}
+                className="sport-tile"
+                key={s.name}
+              >
+                <span className="sport-photo">
+                  <SportSymbol sport={s.name}/>
+                  <b>{String(index + 1).padStart(2,"0")}</b>
+                  <i><span /> {liveCount ? "Updating live" : "Coverage desk"}</i>
+                </span>
+                <div className="sport-copy">
+                  <span>West Nile Sports</span>
+                  <h3>{s.name}</h3>
+                  <p>{s.detail}</p>
+                  <footer><small>{liveCount ? `${liveCount} current source updates` : s.count}</small><strong>Explore <ArrowRight /></strong></footer>
+                </div>
+              </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <section className="fan-zone" id="features">
         <div className="inner fan-inner">
           <div className="fan-copy">
@@ -657,119 +754,6 @@ export default function Home() {
       </section>
 
 
-      <section className="sports-hub" id="sports" data-reveal>
-        <div className="inner">
-          <div className="section-title light-title">
-            <div>
-              <span>EVERY GAME MATTERS</span>
-              <h2>Sport across West Nile</h2>
-            </div>
-            <a href="/sports">
-              Explore every sport <ArrowRight />
-            </a>
-          </div>
-          <div className="sport-grid">
-            {sports.map((s, index) => {
-              const liveCount = liveSportCounts[s.name.toLowerCase()] || 0;
-              return (
-              <a
-                href={`/sports/${s.name.toLowerCase()}`}
-                className="sport-tile"
-                key={s.name}
-              >
-                <span className="sport-photo">
-                  <Image src={s.image} alt={`${s.name} coverage`} fill sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw" />
-                  <b>{String(index + 1).padStart(2,"0")}</b>
-                  <i><span /> {liveCount ? "Updating live" : "Coverage desk"}</i>
-                </span>
-                <div className="sport-copy">
-                  <span>West Nile Sports</span>
-                  <h3>{s.name}</h3>
-                  <p>{s.detail}</p>
-                  <footer><small>{liveCount ? `${liveCount} current source updates` : s.count}</small><strong>Explore <ArrowRight /></strong></footer>
-                </div>
-              </a>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="trending inner" data-reveal>
-        <div className="section-title">
-          <div>
-            <span>MOST READ</span>
-            <h2>What West Nile is reading</h2>
-          </div>
-          <a href="/trending">
-            See the full list <ArrowRight />
-          </a>
-        </div>
-        <div className="rank-grid">
-          {stories.slice(1, 5).map((s, i) => (
-            <a href={s.href||`/stories/${s.slug}`} key={s.slug}>
-              <b>0{i + 1}</b>
-              <span className="rank-thumb">
-                <Image src={s.image} alt="" fill sizes="90px" />
-              </span>
-              <div>
-                <span>{s.category}</span>
-                <h3>{s.title}</h3>
-                <small>Reader interest updates from published activity</small>
-              </div>
-              <ArrowRight />
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className="standings-section" data-reveal>
-        <div className="inner standings-grid">
-          <div>
-            <span className="kicker">COMPETITION CENTRE</span>
-            <h2>Regional table</h2>
-            <p>
-              Follow form, movement and the race for promotion through the
-              season.
-            </p>
-            <a href="/tables">
-              View complete table <ArrowRight />
-            </a>
-          </div>
-          <div className="table-card">
-            <header>
-              <b>FUFA Big League</b>
-              <span>Published competition table</span>
-            </header>
-            <div className="table-head">
-              <span>POS</span>
-              <span>CLUB</span>
-              <span>P</span>
-              <span>GD</span>
-              <span>PTS</span>
-            </div>
-            {homeStandings.map((r, i) => (
-              <a
-                href={`/clubs?q=${encodeURIComponent(r.team)}`}
-                className="table-row"
-                key={r.team}
-              >
-                <span className={i < 2 ? "up" : ""}>{r.position}</span>
-                <span>
-                  <i className={`team-logo t${i}`}>{r.team.slice(0, 2)}</i>
-                  {r.team}
-                </span>
-                <span>{r.played}</span>
-                <span>{r.difference}</span>
-                <strong>{r.points}</strong>
-              </a>
-            ))}
-            {!homeStandings.length && <a className="table-row" href="/competitions?league=big-league"><span>•</span><span>Checking the published Big League table</span><span /><span /><strong>Open</strong></a>}
-          </div>
-        </div>
-      </section>
-
-
       <section className="source-strip" data-reveal>
         <div className="inner">
           <span>UGANDA COVERAGE SOURCES</span>
@@ -786,7 +770,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="external-desk inner" data-reveal><header><span>UGANDA SPORTS NEWSWIRE</span><h2>Latest from the national game</h2><p>Current attributed Ugandan sports reporting is converted into clean West Nile Sports cards. Open a card here first, then review its publisher attribution.</p><div className="source-health">{sourceHealth.map((source,index)=><span className={source.status} key={`${source.source}-${source.sport}-${index}`}><i/>{source.source} · {source.sport}<b>{source.items}</b></span>)}</div></header>{wireLoading?<div className="wire-loading"><Radio/>Checking Ugandan sports desks…</div>:externalNews.length?<div>{externalNews.slice(0,9).map((item) => <a href={`/newswire/${item.id}`} key={item.id} aria-label={`Read ${item.title} in West Nile Sports`}><div className="wire-source"><i aria-hidden="true">{item.source.split(/\s+/).map(word=>word[0]).join("").slice(0,3)}</i><span>{item.sport}<b>{item.source}</b></span></div><h3>{item.title}</h3>{item.excerpt&&<p>{item.excerpt}</p>}<small><time dateTime={item.publishedAt}>{item.publishedAt&&!Number.isNaN(Date.parse(item.publishedAt))?new Date(item.publishedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Latest update"}</time><em>Open coverage <ArrowRight/></em></small></a>)}</div>:<div className="wire-loading"><Radio/>Local sources are temporarily unavailable. Automatic retry is active.</div>}</section>
+      {stories.length>4&&<section className="external-desk inner" data-reveal><header><span>MORE FROM UGANDA</span><h2>Beyond the headlines</h2><p>Continue through the latest reports from across the national game.</p></header><div>{stories.slice(4,10).map(item=><a href={item.href||`/stories/${item.slug}`} key={item.slug}><div className="wire-source"><span>{item.category}</span></div><h3>{item.title}</h3>{item.summary&&<p>{item.summary}</p>}<small><time>{item.time}</time><em>Read report <ArrowRight/></em></small></a>)}</div></section>}
 
       <section className="newsletter inner" id="newsletter" data-reveal>
         <div>
@@ -829,9 +813,7 @@ export default function Home() {
       <footer className="footer">
         <div className="inner footer-grid">
           <div>
-            <a className="brand light" href="/">
-              <Mark />
-            </a>
+            <a className="footer-wordmark" href="/">WEST NILE<br/><strong>SPORTS</strong></a>
             <p>
               Independent reporting for the leagues, clubs and athletes that
               shape sport across West Nile.
@@ -866,6 +848,7 @@ export default function Home() {
             <a href="/contact">Contact newsroom</a>
             <a href="/contributors">Become a contributor</a>
             <a href="/editorial-policy">Editorial policy</a>
+            <a href="/image-credits">Photography credits</a>
             <a href="/advertise">Advertise</a>
           </div>
           <div>

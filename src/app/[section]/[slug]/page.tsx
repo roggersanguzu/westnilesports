@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import PublicNav from "@/components/PublicNav";
+import PhotoCredit from "@/components/PhotoCredit";
+import {editorialImage,sportPhoto} from "@/lib/editorialMedia";
 import { notFound, redirect } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   CalendarDays,
   Clock3,
@@ -214,7 +216,7 @@ export default async function DetailPage({
   if(!article&&!local)notFound();
   const title = article?.title || local?.title || titleFrom(slug);
   const author = article?.author as unknown as { name?: string } | undefined;
-  const image = article?.media?.[0]?.url || local?.image;
+  const image = editorialImage(article?.media?.[0]?.url || local?.image);
   const paragraphs = article?.content?.split(/\n\n+/) ||
     local?.paragraphs || [
       "This report is being prepared by the West Nile Sports newsroom. Verified details and original reporting will be added as they are confirmed.",
@@ -289,20 +291,12 @@ async function CompetitionPage({ slug }: { slug: string }) {
   const stored = await findContent("COMPETITION", slug);
   const fallback = competitionData[slug] || { title: titleFrom(slug), scope: "Competition centre", image: "/images/community-sport.jpg", summary: `Verified schedules, results and analysis for ${titleFrom(slug)}.`, facts: ["Official fixture monitoring", "Confirmed results and standings", "Newsroom analysis"], focus: ["Latest competition news", "Fixtures and results", "Teams and players to follow"] };
   const competition = stored ? { title: stored.title, scope: stored.eyebrow || fallback.scope, image: stored.image?.url || fallback.image, summary: stored.summary, facts: stored.facts?.length ? stored.facts : fallback.facts, focus: stored.related?.map((item) => item.label).filter(Boolean) as string[] || fallback.focus } : fallback;
-  return <main className="context-page competition-detail"><DetailNav section="competitions"/><header><img src={competition.image} alt=""/><div><span>{competition.scope}</span><h1>{competition.title}</h1><p>{competition.summary}</p></div></header><section><div className="competition-facts">{competition.facts.map((fact) => <span key={fact}><Trophy/><b>{fact}</b></span>)}</div><NewsBrowser section="latest" initialQuery={competition.title}/><div className="context-block"><h2>Coverage focus</h2><div className="context-stories">{competition.focus.map((item, index) => <Link href={`/latest?q=${encodeURIComponent(competition.title)}&type=${["all","analysis","transfers"][index%3]}`} key={item}><b>0{index + 1}</b><span>{item}<small>West Nile Sports competition desk</small></span><ArrowRight/></Link>)}</div></div></section></main>;
+  return <main className="context-page competition-detail"><DetailNav section="competitions"/><header>{editorialImage(competition.image)&&<img src={editorialImage(competition.image)} alt=""/>}<div><span>{competition.scope}</span><h1>{competition.title}</h1><p>{competition.summary}</p></div></header><section><div className="competition-facts">{competition.facts.map((fact) => <span key={fact}><Trophy/><b>{fact}</b></span>)}</div><NewsBrowser section="latest" initialQuery={competition.title}/><div className="context-block"><h2>Coverage focus</h2><div className="context-stories">{competition.focus.map((item, index) => <Link href={`/latest?q=${encodeURIComponent(competition.title)}&type=${["all","analysis","transfers"][index%3]}`} key={item}><b>0{index + 1}</b><span>{item}<small>West Nile Sports competition desk</small></span><ArrowRight/></Link>)}</div></div></section></main>;
 }
 function DetailNav({ section }: { section: string }) {
-  return (
-    <nav>
-      <Link href="/">
-        <ArrowLeft />
-        West Nile Sports
-      </Link>
-      <Link href={`/${section}`}>{titleFrom(section)}</Link>
-      <div id="preference-slot" aria-label="Theme and language controls" />
-    </nav>
-  );
+  return <PublicNav active={section}/>;
 }
+
 function Related({ category }: { category: string }) {
   return (
     <section className="related-content">
@@ -356,13 +350,14 @@ async function SportPage({ slug }: { slug: string }) {
     <main className="context-page">
       <DetailNav section="sports" />
       <header>
-        <img src={optimizedMediaUrl(sport.image, 1600)} alt="" />
+        {sportPhoto(slug)&&<img src={sportPhoto(slug)!.src} alt={sportPhoto(slug)!.alt}/>}
         <div>
           <span>SPORTS HUB</span>
           <h1>{titleFrom(slug)}</h1>
           <p>{sport.description}</p>
         </div>
       </header>
+      {sportPhoto(slug)&&<PhotoCredit src={sportPhoto(slug)!.src}/>}
       <section>
         <UgandaSportDesk sport={slug} />
         <div className="context-block">

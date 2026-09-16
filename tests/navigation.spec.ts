@@ -2,6 +2,40 @@ import {test,expect} from "@playwright/test";
 import {authenticate,cookie} from "./auth";
 test.beforeEach(async({context})=>{await authenticate(context);});
 
+test("homepage keeps the hero first and does not repeat reports or photographs",async({page})=>{
+  const reports=Array.from({length:10},(_,index)=>({id:`report-${index}`,title:`Uganda match report ${index}`,excerpt:"Published local competition coverage.",source:"Uganda desk",sport:"Football",url:`/newswire/report-${index}`,publishedAt:`2026-09-${String(16-index).padStart(2,"0")}`}));
+  await page.route("**/api/articles*",route=>route.fulfill({json:{articles:[]}}));
+  await page.route("**/api/local-news*",route=>route.fulfill({json:{items:[...reports,{...reports[0],id:"duplicate"}],health:[]}}));
+  await page.goto("/");
+  await expect(page.locator(".lead-story h3")).toHaveText(reports[0].title);
+  await expect(page.locator("main > section").first()).toHaveClass(/hero/);
+  const headlines=await page.locator("#latest h3,.external-desk h3").allTextContents();
+  expect(headlines).toHaveLength(10);expect(new Set(headlines).size).toBe(10);
+  const images=await page.locator("main img").evaluateAll(nodes=>nodes.map(node=>{const src=new URL((node as HTMLImageElement).src);return src.searchParams.get("url")||src.pathname;}));
+  expect(new Set(images).size).toBe(images.length);
+  expect(images.every(src=>!/-report\.jpg|community-sport|editorial\.png/.test(src))).toBe(true);
+  await expect.poll(()=>page.locator(".hero > img").evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.screenshot({path:"test-results/reorganised-desktop.png"});
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  const hero=await page.locator(".hero").boundingBox(),latest=await page.locator("#latest").boundingBox();
+  expect(hero!.y+hero!.height).toBeLessThan(latest!.y);
+  await page.screenshot({path:"test-results/reorganised-mobile.png"});
+});
+
+test("sport desks use credited local photos and compact navigation fits mobile",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  for(const sport of ["football","volleyball","basketball","netball","rugby","athletics","boxing","tennis"]){
+    await page.goto(`/sports/${sport}`);
+    await expect(page.locator(".context-page > header img")).toHaveAttribute("src",/^\/images\/uganda\//);
+    await expect(page.locator(".context-page > .editorial-photo-credit")).toContainText("Archive photo:");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.goto("/image-credits");
+  await expect(page.locator(".photo-credit-list article")).toHaveCount(11);
+  await expect(page.getByRole("navigation",{name:"Main navigation"})).toBeVisible();
+});
+
 test("deployment health and branded browser assets are available",async({request})=>{
   const health=await request.get("/api/health");
   expect(health.status()).toBe(200);
@@ -13,12 +47,12 @@ test("deployment health and branded browser assets are available",async({request
   expect((await manifest.json()).icons).toHaveLength(2);
 });
 
-test("homepage leads with the newest report across both sources and uses the official logo",async({page})=>{
+test("homepage puts the hero first and orders reports newest first",async({page})=>{
   await page.route("**/api/articles*",route=>route.fulfill({json:{articles:[{slug:"older",title:"Older newsroom story",summary:"Earlier coverage",category:"Football",publishedAt:"2026-09-01"}]}}));
   await page.route("**/api/local-news*",route=>route.fulfill({json:{health:[],items:[{id:"newest",title:"Newest published report",excerpt:"Latest coverage",source:"West Nile Sports",sport:"Football",url:"/newswire/newest",publishedAt:"2026-09-12"}]}}));
   await page.goto("/");
   await expect(page.locator(".lead-story h3")).toHaveText("Newest published report");
-  expect(await page.locator("#latest").evaluate(node=>node.compareDocumentPosition(document.querySelector(".hero")!)&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+  expect(await page.locator(".hero").evaluate(node=>node.compareDocumentPosition(document.querySelector("#latest")!)&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
   await expect(page.locator(".official-logo").first()).toHaveAttribute("src",/official-logo-source/);
   await page.setViewportSize({width:390,height:844});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
