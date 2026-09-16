@@ -328,7 +328,7 @@ export default function Home() {
         <span>
           <Zap size={12} fill="currentColor" /> WEST NILE
         </span>
-        <p>Uganda?s national leagues. Our local game.</p>
+        <p>National leagues. Our local game.</p>
         <a href="/competitions?league=west-nile-regional">
           Explore leagues <ArrowRight size={13} />
         </a>
@@ -479,7 +479,7 @@ export default function Home() {
             View all reporting <ArrowRight size={16} />
           </a>
         </div>
-        {!stories.length&&<p className="reporting-state" role="status">{wireLoading?"Loading the latest reports?":"The newsroom is preparing the next update. Explore fixtures and sport desks below."}</p>}
+        {!stories.length&&<p className="reporting-state" role="status">{wireLoading?"Loading the latest reports...":"The newsroom is preparing the next update. Explore fixtures and sport desks below."}</p>}
         <div className="lead-grid">
           {stories[0]&&<a className="lead-story" href={stories[0].href||`/stories/${stories[0].slug}`}>
             <div className={`lead-image ${stories[0].image?"":"editorial-no-photo"}`}>
@@ -557,7 +557,7 @@ export default function Home() {
           </div>
         </div>
         <div className="score-viewport inner" aria-busy={scoreLoading}>
-          {scoreLoading && <div className="match-loader" role="status"><span className="match-loader-orbit" aria-hidden="true"><Radio size={22}/></span><span><b>Loading Uganda {activeSport === "All" ? "sport" : activeSport.toLowerCase()}</b><small>Checking fixtures and published reports?</small></span></div>}
+          {scoreLoading && <div className="match-loader" role="status"><span className="match-loader-orbit" aria-hidden="true"><Radio size={22}/></span><span><b>Loading Uganda {activeSport === "All" ? "sport" : activeSport.toLowerCase()}</b><small>Checking fixtures and published reports...</small></span></div>}
           <div className="score-scroll match-grid">
             {visible.slice(0, scoreLimit).map((s, i) => (
               <a className="score-card" href={s.href||`/matches/${s.id}`} key={s.id}>
